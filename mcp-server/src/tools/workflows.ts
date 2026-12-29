@@ -33,7 +33,7 @@ export function registerWorkflowTools(server: McpServer): void {
     'list_workflows',
     {
       description:
-        'List the 5 built-in packaged HIWS orchestration workflows (custom user workflows live in browser IndexedDB).',
+        'List the 6 built-in packaged HIWS orchestration workflows (custom user workflows live in browser IndexedDB).',
       inputSchema: listWorkflowsInput,
     },
     async ({ category, query }) => {

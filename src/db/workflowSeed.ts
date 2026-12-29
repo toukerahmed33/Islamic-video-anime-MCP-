@@ -139,6 +139,35 @@ export const SEED_WORKFLOWS: WorkflowRecord[] = [
     createdAt: SEED_TS,
     updatedAt: SEED_TS,
   },
+  {
+    id: 'wf-vertical-islamic-story',
+    name: 'Vertical Islamic Story Short (9:16)',
+    description:
+      'Android-first 7-step pre-production workflow for 60–150s stylized 3D Islamic story shorts: source verification gate, retention hook script, Before/After Character Bibles, 9:16 shot & transition pacing, kinetic captions, Wardrobe-Rule I2V prompts, and respectful QA export.',
+    category: '3D Animated Video',
+    inputSchema: [
+      { key: 'title', label: 'Short Title', type: 'text', required: true, defaultValue: 'The Witness Beyond the City Gate', placeholder: 'Original vertical story title' },
+      { key: 'period', label: 'Historical Period & Region', type: 'text', required: true, defaultValue: 'Umayyad Basra (early 8th c. CE)', placeholder: 'e.g. Abbasid Baghdad (9th c. CE)' },
+      { key: 'style_mode', label: 'Accuracy Mode', type: 'text', required: true, defaultValue: 'Stylized Folklore', placeholder: 'Stylized Folklore or Strict Period-Locked' },
+      { key: 'target_duration_sec', label: 'Target Duration (seconds)', type: 'number', required: true, defaultValue: '120', placeholder: '60–150' },
+      { key: 'story_premise', label: 'Story Premise / Anecdote', type: 'textarea', required: true, defaultValue: 'A humble traveler entrusts savings to a friend, faces denial on return, and a wise judge uncovers the truth through observation rather than force.', placeholder: 'Summarize the core conflict and payoff' },
+      { key: 'sources', label: 'Supplied Sources & Hadith Citations (optional)', type: 'textarea', required: false, defaultValue: 'Classical adab/hikayat note (verify edition before script lock); Sahih al-Bukhari 33 / Sahih Muslim 59 (if citing signs of hypocrisy)', placeholder: 'Never fabricate citations or gradings' },
+    ],
+    outputSchemaSummary: 'Verification Gate report, 9:16 Beat Sheet, Before/After Character & Environment Bibles, Shot/Transition Map, Audio & Caption Spec, Wardrobe-Rule I2V Prompt Package, and CapCut Android QA Checklist.',
+    validationRules: [
+      'Separate hadith from historical anecdotes/adab and label creative additions as Artistic Dramatization.',
+      'Never depict Prophet Muhammad ﷺ visually or invent quotations attributed to him.',
+      'Follow the Wardrobe Rule in Image-to-Video prompts (action/camera only, no redundant outfit text).',
+      'Planning only — HIWS produces prompts and checklists, not rendered 3D video.',
+    ],
+    errorHandling: 'pause',
+    version: 1,
+    status: 'active',
+    isBuiltIn: true,
+    tags: ['shorts', '9:16', 'android', '3d-style', 'capcut', 'islamic-story'],
+    createdAt: SEED_TS,
+    updatedAt: SEED_TS,
+  },
 ];
 
 function mkStep(
@@ -232,6 +261,15 @@ export const SEED_WORKFLOW_STEPS: WorkflowStepRecord[] = [
   mkStep('wf-islamic-verification', 5, 'disagreement', 'Scholarly Disagreement Identification', 'Highlight conflicting reports and prohibit automatic ijma claims.', 'quality', 'Islamic source verification', ['source_compare'], [], 'structured', 'Surface disagreements and uncertainties without claiming ijma without evidence.', 'disputed_claims', 'Review identified scholarly disagreements and uncertainty wording.'),
   mkStep('wf-islamic-verification', 6, 'evidence_summary', 'Evidence Summary', 'Synthesize evidence strength strictly from supplied records.', 'research', 'Source verification', ['disagreement'], [], 'structured', 'Summarize supported points, disputed points, and unverified gaps.'),
   mkStep('wf-islamic-verification', 7, 'final_report', 'Final Verification Report', 'Export cautious, source-transparent verification report.', 'export', 'Markdown', ['evidence_summary'], [], 'markdown', 'Generate final Islamic history verification report with explicit disclaimers.', 'final_export', 'Approve final verification report before exporting.'),
+
+  // Workflow F: Vertical Islamic Story Short (9:16) (7 steps — Android-first AI video)
+  mkStep('wf-vertical-islamic-story', 0, 'verification_gate', 'Story Verification Gate', 'Classify anecdote vs. hadith, check supplied citations cautiously, block sacred depictions, and lock period mode.', 'quality', 'Islamic source verification', [], ['story_premise', 'period', 'style_mode'], 'structured', 'Audit "{{title}}" ({{period}}, mode: {{style_mode}}). Classify core anecdote vs. hadith, review supplied sources ({{sources}}), list Artistic Dramatization elements, and run strict sacred-representation checks.', 'disputed_claims', 'Approve story classification, supplied citations, and period mode before writing the script.'),
+  mkStep('wf-vertical-islamic-story', 1, 'hook_script', 'Hook & Script Beat Sheet', 'Draft a 60–150s retention beat sheet (cold-open hook, flashback, contrast, visual trap, callback, verified moral, CTA).', 'production', 'Script analysis', ['verification_gate'], ['title', 'target_duration_sec', 'story_premise'], 'markdown', 'Write a {{target_duration_sec}}s vertical 9:16 beat sheet for "{{title}}" separating narrator and dramatized dialogue lines, plus 0.3–0.5s silence cues.', 'fictionalized_dialogue', 'Review dramatized dialogue lines and moral wording before building bibles.'),
+  mkStep('wf-vertical-islamic-story', 2, 'character_bibles', 'Character Evolution & Env Bibles', 'Define silhouette-first characters, Before/After costume states, Master Anchor prompts, and color-coded environments.', 'visual', 'Character design', ['hook_script'], ['period', 'style_mode'], 'structured', 'Build Character Bibles (State A/B wardrobe, over-the-shoulder framing notes, neutral-backdrop Master Anchor prompt) and Environment Bibles for {{period}} ({{style_mode}}).'),
+  mkStep('wf-vertical-islamic-story', 3, 'shots_transitions', 'Shot List, Transitions & Pacing', 'Break beats into 1.5–3s vertical shots with diegetic props, color cues, and match-cut/wipe transitions.', 'production', 'Shot planning', ['character_bibles'], ['target_duration_sec'], 'structured', 'Plan 1.5–3s 9:16 shots covering {{target_duration_sec}}s with macro prop inserts, time-of-day color coding (day/pastel flashback/golden hour/night lamp), and CapCut-friendly match-cut wipes.'),
+  mkStep('wf-vertical-islamic-story', 4, 'audio_captions', 'Audio, Comedy Beats & Captions', 'Specify multi-voice cues, SFX timing, silence-before-punchline beats, and word-by-word color-coded captions.', 'production', 'Audio planning', ['shots_transitions'], [], 'structured', 'Create voice-first audio cue sheet (~-16 LUFS, 4–6 dB bed ducking), SFX hits, silence pauses, and 9:16 safe-zone word-by-word caption specs for CapCut Android.'),
+  mkStep('wf-vertical-islamic-story', 5, 'prompt_package', 'Visual & I2V Prompt Package', 'Generate Master Anchor image prompts, Wardrobe-Rule Image-to-Video motion prompts, and negative guardrails.', 'visual', 'Storyboard specification', ['audio_captions'], [], 'markdown', 'Assemble copy-ready Android AI video prompts (Image Gen -> Kling/Dreamina/Vidu/PixVerse I2V -> CapCut Android 1080x1920 30fps). Enforce Wardrobe Rule (action/camera only) in every I2V prompt and block sacred depictions/anachronisms.', 'uncertain_visual', 'Approve final image and motion prompt package before generating clips externally.'),
+  mkStep('wf-vertical-islamic-story', 6, 'final_qa_export', 'Final Historical & Respectful QA Export', 'Bundle approved script, bibles, pacing sheet, prompts, and CapCut export checklist.', 'export', 'Production package', ['prompt_package'], [], 'markdown', 'Run final respectful representation and continuity check and export complete 9:16 Vertical Islamic Story Short production package.', 'final_export', 'Approve final pre-production package before exporting.'),
 ];
 
 export const SEED_AI_PROVIDERS: AiProviderConfigRecord[] = [

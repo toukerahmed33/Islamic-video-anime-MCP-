@@ -25,8 +25,8 @@ import {
 } from './aiProviderAdapters';
 import type { WorkflowRunRecord, WorkflowStepRecord, WorkflowStepResultRecord } from '../types/models';
 
-test('all 5 predefined workflows have valid acyclic dependency graphs', () => {
-  assert.equal(SEED_WORKFLOWS.length, 5);
+test('all 6 predefined workflows have valid acyclic dependency graphs', () => {
+  assert.equal(SEED_WORKFLOWS.length, 6);
   for (const wf of SEED_WORKFLOWS) {
     const wfSteps = SEED_WORKFLOW_STEPS.filter((s) => s.workflowId === wf.id);
     assert.ok(wfSteps.length >= 7, `${wf.name} should have >= 7 steps`);

@@ -327,7 +327,7 @@ test('Cloudflare Worker entry serves /, /health, /api/mcp/info, CORS preflight, 
   const infoRes = await worker.fetch(new Request('https://hiws-mcp.example.workers.dev/api/mcp/info'), env);
   assert.equal(infoRes.status, 200);
   const infoJson = (await infoRes.json()) as { tools: unknown[]; resources: unknown[]; prompts: unknown[] };
-  assert.equal(infoJson.tools.length, 19);
+  assert.equal(infoJson.tools.length, 22);
   assert.ok(infoJson.resources.length >= 14);
   assert.equal(infoJson.prompts.length, 11);
 
@@ -361,6 +361,7 @@ test('Phase 10 MCP workflow tools expose 7 tools and enforce validation, safegua
   assert.equal(listRes.status, 200);
   assert.ok(listRes.text.includes('wf-historical-documentary'));
   assert.ok(listRes.text.includes('wf-islamic-verification'));
+  assert.ok(listRes.text.includes('wf-vertical-islamic-story'));
 
   const detailRes = await rpc('tools/call', {
     name: 'get_workflow_details',
@@ -420,4 +421,56 @@ test('Phase 10 MCP workflow tools expose 7 tools and enforce validation, safegua
   });
   assert.equal(exportRes.status, 200);
   assert.ok(exportRes.text.includes('local-rule-based'));
+});
+
+test('Auto Skill Router tools list 10 skills, route English/Bengali prompts in DAG order, and enforce safeguards', async () => {
+  const listRes = await rpc('tools/call', { name: 'list_skills', arguments: {} });
+  assert.equal(listRes.status, 200);
+  assert.ok(listRes.text.includes('vertical-islamic-story-script'));
+  assert.ok(listRes.text.includes('storyboard-to-production-prompts'));
+  assert.ok(listRes.text.includes('count') && listRes.text.includes('10'));
+
+  const routeBn = await rpc('tools/call', {
+    name: 'select_skills_for_script',
+    arguments: {
+      script_or_prompt:
+        'আব্বাসীয় যুগের একটি ৯০ সেকেন্ডের ভার্টিক্যাল শর্টস গল্প, যেখানে একজন বিচারক সত্য উদঘাটন করেন এবং শেষে হাদীস রেফারেন্স থাকবে।',
+      target_duration_sec: 90,
+    },
+  });
+  assert.equal(routeBn.status, 200);
+  assert.ok(routeBn.text.includes('wf-vertical-islamic-story'));
+  assert.ok(routeBn.text.includes('islamic-story-verification-gate'));
+  assert.ok(routeBn.text.includes('storyboard-to-production-prompts'));
+  assert.ok(routeBn.text.includes('documentary-audio-layering'));
+
+  const packRes = await rpc('tools/call', {
+    name: 'build_video_production_pack',
+    arguments: {
+      script_or_prompt:
+        'Create a 120s 9:16 stylized 3D Islamic story short about honesty and keeping trust between two friends.',
+      title: 'The Entrusted Pouch',
+      period: 'Umayyad Basra (early 8th c. CE)',
+      style_mode: 'Stylized Folklore',
+      target_duration_sec: 120,
+    },
+  });
+  assert.equal(packRes.status, 200);
+  assert.ok(packRes.text.includes('orderedSkillPack'));
+  assert.ok(packRes.text.includes('Wardrobe Rule'));
+  assert.ok(packRes.text.includes('do NOT render MP4'));
+  assert.ok(
+    packRes.text.indexOf('islamic-story-verification-gate') <
+      packRes.text.indexOf('storyboard-to-production-prompts')
+  );
+
+  const blockedRes = await rpc('tools/call', {
+    name: 'build_video_production_pack',
+    arguments: {
+      script_or_prompt: 'Draw a portrait depicting Prophet Muhammad speaking in the courtyard.',
+      target_duration_sec: 60,
+    },
+  });
+  assert.equal(blockedRes.status, 200);
+  assert.ok(blockedRes.text.includes('Blocked by Islamic representation safeguards'));
 });

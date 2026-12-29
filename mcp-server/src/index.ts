@@ -77,8 +77,8 @@ export function buildMcpInfoPayload(env: HiwsMcpEnv, includeLegacyTools = false)
     originProtectionEnabled: true,
     dataBoundary: STORAGE_BOUNDARY_NOTICE,
     note: includeLegacyTools
-      ? 'Includes 12 Phase 8 tools + 7 Phase 10 workflow tools + 3 legacy v1 compatibility tools (22 total).'
-      : 'Core standalone server (19 tools: 12 Phase 8 + 7 Phase 10 workflow, 14 static resources + dynamic city template, 11 prompts).',
+      ? 'Includes 12 Phase 8 tools + 7 Phase 10 workflow tools + 3 Auto Skill Router tools + 3 legacy compatibility tools (25 total).'
+      : 'Core standalone server (22 tools: 12 Phase 8 + 7 Phase 10 workflow + 3 Auto Skill Router, 14 static resources + dynamic city template, 11 prompts).',
     tools: ALL_STANDALONE_TOOL_CATALOG,
     resources: MCP_RESOURCE_CATALOG,
     prompts: MCP_PROMPT_CATALOG,

@@ -181,3 +181,32 @@ export const exportWorkflowResultInput = {
   format: z.enum(['markdown', 'json', 'csv']).default('markdown'),
   inputs: z.record(z.string().max(80), z.string().max(5_000)).default({}),
 };
+
+/* Auto Skill Router MCP Tool Schemas */
+
+export const listSkillsInput = {
+  category_id: z.string().trim().max(80).optional().describe('Optional skill category filter'),
+  status: z.enum(['all', 'active', 'disabled']).default('all'),
+  query: z.string().trim().max(120).optional().describe('Optional keyword search'),
+};
+
+export const selectSkillsForScriptInput = {
+  script_or_prompt: z.string().trim().min(5).max(20_000).describe('User script, premise, or prompt in English or Bengali'),
+  target_format: z
+    .enum(['auto', 'vertical-9x16', 'documentary', 'city-reconstruction', 'character-design', 'verification-only'])
+    .default('auto'),
+  target_duration_sec: z.number().int().min(10).max(7_200).optional().describe('Target video duration in seconds'),
+  max_skills: z.number().int().min(1).max(8).default(6),
+};
+
+export const buildVideoProductionPackInput = {
+  script_or_prompt: z.string().trim().min(5).max(20_000).describe('User script, premise, or prompt in English or Bengali'),
+  title: z.string().trim().max(160).optional(),
+  period: z.string().trim().max(140).optional(),
+  style_mode: z.enum(['Stylized Folklore', 'Strict Period-Locked']).default('Stylized Folklore'),
+  target_format: z
+    .enum(['auto', 'vertical-9x16', 'documentary', 'city-reconstruction', 'character-design', 'verification-only'])
+    .default('auto'),
+  target_duration_sec: z.number().int().min(10).max(7_200).default(120),
+  skill_ids: z.array(z.string().trim().min(2).max(100)).max(8).optional().describe('Optional explicit skill IDs; omit for automatic selection'),
+};

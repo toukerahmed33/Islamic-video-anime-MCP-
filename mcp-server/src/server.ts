@@ -9,6 +9,7 @@ import { registerAllHiwsPrompts } from './prompts/index';
 import { registerAllHiwsResources } from './resources/index';
 import { registerHistoricalTools } from './tools/historical';
 import { registerProductionTools } from './tools/production';
+import { registerSkillTools } from './tools/skills';
 import { registerVisualTools } from './tools/visual';
 import { registerWorkflowTools } from './tools/workflows';
 import { STORAGE_BOUNDARY_NOTICE } from './utils/safeguards';
@@ -23,7 +24,13 @@ export const HIWS_AUTH_MODE_LABEL = 'Static Bearer Token (MCP_AUTH_TOKEN) — NO
 
 export interface McpToolCatalogEntry {
   name: string;
-  category: 'Historical Knowledge' | 'Visual Planning' | 'Production & QA' | 'Workflow Orchestration' | 'Legacy Compatibility';
+  category:
+    | 'Historical Knowledge'
+    | 'Visual Planning'
+    | 'Production & QA'
+    | 'Workflow Orchestration'
+    | 'Auto Skill Router'
+    | 'Legacy Compatibility';
   description: string;
   classification: 'Built-in reference' | 'Rule-based planner' | 'Safeguard validator' | 'Legacy alias';
 }
@@ -121,7 +128,7 @@ export const PHASE10_WORKFLOW_TOOL_CATALOG: McpToolCatalogEntry[] = [
   {
     name: 'list_workflows',
     category: 'Workflow Orchestration',
-    description: 'List the 5 packaged HIWS orchestration workflows with step counts and approval gate summaries.',
+    description: 'List the 6 packaged HIWS orchestration workflows with step counts and approval gate summaries.',
     classification: 'Built-in reference',
   },
   {
@@ -162,9 +169,31 @@ export const PHASE10_WORKFLOW_TOOL_CATALOG: McpToolCatalogEntry[] = [
   },
 ];
 
+export const AUTO_SKILL_ROUTER_TOOL_CATALOG: McpToolCatalogEntry[] = [
+  {
+    name: 'list_skills',
+    category: 'Auto Skill Router',
+    description: 'List all 10 packaged HIWS skills with categories, tags, status, and dependencies.',
+    classification: 'Built-in reference',
+  },
+  {
+    name: 'select_skills_for_script',
+    category: 'Auto Skill Router',
+    description: 'Automatically choose the best HIWS skills in prerequisite DAG order for an English or Bengali script/prompt.',
+    classification: 'Rule-based planner',
+  },
+  {
+    name: 'build_video_production_pack',
+    category: 'Auto Skill Router',
+    description: 'Assemble the ordered full 9-section skill instruction pack, workflow steps, and Android AI video checklist.',
+    classification: 'Rule-based planner',
+  },
+];
+
 export const ALL_STANDALONE_TOOL_CATALOG: McpToolCatalogEntry[] = [
   ...PHASE8_TOOL_CATALOG,
   ...PHASE10_WORKFLOW_TOOL_CATALOG,
+  ...AUTO_SKILL_ROUTER_TOOL_CATALOG,
 ];
 
 export const LEGACY_TOOL_CATALOG: McpToolCatalogEntry[] = [
@@ -242,6 +271,7 @@ export function createHiwsMcpServer(options?: CreateHiwsMcpServerOptions): McpSe
   registerVisualTools(server);
   registerProductionTools(server);
   registerWorkflowTools(server);
+  registerSkillTools(server);
   registerAllHiwsResources(server);
   registerAllHiwsPrompts(server);
 

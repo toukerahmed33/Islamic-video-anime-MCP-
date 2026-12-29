@@ -124,6 +124,23 @@ export const PACKAGED_WORKFLOWS: PackagedWorkflow[] = [
       { stepKey: 'final_report', orderIndex: 7, name: 'Final Verification Report', stepType: 'export', subtype: 'Markdown', dependencies: ['evidence_summary'], requiredInputs: [], approvalGate: 'final_export', outputFormat: 'markdown' },
     ],
   },
+  {
+    id: 'wf-vertical-islamic-story',
+    name: 'Vertical Islamic Story Short (9:16)',
+    category: '3D Animated Video',
+    version: 1,
+    description: 'Android-first 7-step pre-production workflow for 60–150s stylized 3D Islamic story shorts with verification gate, hook script, Character Bibles, pacing, captions, and Wardrobe-Rule I2V prompts.',
+    requiredInputs: ['title', 'period', 'style_mode', 'target_duration_sec', 'story_premise'],
+    steps: [
+      { stepKey: 'verification_gate', orderIndex: 0, name: 'Story Verification Gate', stepType: 'quality', subtype: 'Islamic source verification', dependencies: [], requiredInputs: ['story_premise', 'period', 'style_mode'], approvalGate: 'disputed_claims', outputFormat: 'structured' },
+      { stepKey: 'hook_script', orderIndex: 1, name: 'Hook & Script Beat Sheet', stepType: 'production', subtype: 'Script analysis', dependencies: ['verification_gate'], requiredInputs: ['title', 'target_duration_sec', 'story_premise'], approvalGate: 'fictionalized_dialogue', outputFormat: 'markdown' },
+      { stepKey: 'character_bibles', orderIndex: 2, name: 'Character Evolution & Env Bibles', stepType: 'visual', subtype: 'Character design', dependencies: ['hook_script'], requiredInputs: ['period', 'style_mode'], approvalGate: 'none', outputFormat: 'structured' },
+      { stepKey: 'shots_transitions', orderIndex: 3, name: 'Shot List, Transitions & Pacing', stepType: 'production', subtype: 'Shot planning', dependencies: ['character_bibles'], requiredInputs: ['target_duration_sec'], approvalGate: 'none', outputFormat: 'structured' },
+      { stepKey: 'audio_captions', orderIndex: 4, name: 'Audio, Comedy Beats & Captions', stepType: 'production', subtype: 'Audio planning', dependencies: ['shots_transitions'], requiredInputs: [], approvalGate: 'none', outputFormat: 'structured' },
+      { stepKey: 'prompt_package', orderIndex: 5, name: 'Visual & I2V Prompt Package', stepType: 'visual', subtype: 'Storyboard specification', dependencies: ['audio_captions'], requiredInputs: [], approvalGate: 'uncertain_visual', outputFormat: 'markdown' },
+      { stepKey: 'final_qa_export', orderIndex: 6, name: 'Final Historical & Respectful QA Export', stepType: 'export', subtype: 'Production package', dependencies: ['prompt_package'], requiredInputs: [], approvalGate: 'final_export', outputFormat: 'markdown' },
+    ],
+  },
 ];
 
 export function validatePackagedWorkflowSteps(steps: Array<{ stepKey: string; dependencies: string[]; orderIndex?: number }>) {

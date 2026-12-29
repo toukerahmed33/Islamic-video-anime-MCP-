@@ -788,7 +788,31 @@ async function ensurePhase7Defaults(): Promise<void> {
 }
 
 /**
- * Ensures Phase 10 AI Workflow Orchestration tables have the 5 predefined
+ * Idempotently adds newly introduced built-in skills, baseline versions,
+ * and dependencies to existing workspaces without overwriting user edits.
+ */
+async function ensureBuiltInSkillsDefaults(): Promise<void> {
+  const [existingSkills, existingVersions, existingDeps] = await Promise.all([
+    db.skills.toCollection().primaryKeys(),
+    db.skillVersions.toCollection().primaryKeys(),
+    db.skillDependencies.toCollection().primaryKeys(),
+  ]);
+
+  const skillKeySet = new Set(existingSkills);
+  const versionKeySet = new Set(existingVersions);
+  const depKeySet = new Set(existingDeps);
+
+  const missingSkills = SEED_SKILLS.filter((s) => !skillKeySet.has(s.id));
+  const missingVersions = SEED_SKILL_VERSIONS.filter((v) => !versionKeySet.has(v.id));
+  const missingDeps = SEED_SKILL_DEPENDENCIES.filter((d) => !depKeySet.has(d.id));
+
+  if (missingSkills.length > 0) await db.skills.bulkPut(missingSkills);
+  if (missingVersions.length > 0) await db.skillVersions.bulkPut(missingVersions);
+  if (missingDeps.length > 0) await db.skillDependencies.bulkPut(missingDeps);
+}
+
+/**
+ * Ensures Phase 10 AI Workflow Orchestration tables have the predefined
  * workflows, 4 honest provider metadata records, and 7 planned integrations
  * when upgrading from schema v1–v7. Never overwrites existing user records.
  */
@@ -802,9 +826,17 @@ async function ensurePhase10Defaults(): Promise<void> {
 
   if (wfCount === 0) {
     await db.workflows.bulkPut(SEED_WORKFLOWS);
+  } else {
+    const existingWf = new Set(await db.workflows.toCollection().primaryKeys());
+    const missingWf = SEED_WORKFLOWS.filter((wf) => !existingWf.has(wf.id));
+    if (missingWf.length > 0) await db.workflows.bulkPut(missingWf);
   }
   if (stepCount === 0) {
     await db.workflowSteps.bulkPut(SEED_WORKFLOW_STEPS);
+  } else {
+    const existingSteps = new Set(await db.workflowSteps.toCollection().primaryKeys());
+    const missingSteps = SEED_WORKFLOW_STEPS.filter((st) => !existingSteps.has(st.id));
+    if (missingSteps.length > 0) await db.workflowSteps.bulkPut(missingSteps);
   }
   if (provCount === 0) {
     await db.aiProviderConfigs.bulkPut(SEED_AI_PROVIDERS);
@@ -844,6 +876,7 @@ export async function ensureDatabaseReady(): Promise<void> {
         await ensurePhase6Defaults();
         await ensurePhase7Defaults();
         await ensurePhase10Defaults();
+        await ensureBuiltInSkillsDefaults();
       }
     })().catch((err) => {
       initPromise = null;

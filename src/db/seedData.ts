@@ -66,6 +66,78 @@ const AUDIO_SECTIONS = {
   failureHandling: 'If regional soundscape details are unknown, fall back to neutral wind and stone-wall stillness beds.',
 };
 
+const VERTICAL_STORY_SCRIPT_SECTIONS = {
+  roleAndExpertise: 'Short-form Islamic historical storyteller and vertical-video retention writer (60–150s format).',
+  primaryObjective: 'Structure an original, high-retention 9:16 vertical story script that moves cleanly from a cold-open hook to a verified moral lesson without fabricating sacred texts or historical facts.',
+  requiredInputs: '- Story Premise / Historical Anecdote: Core conflict and character dynamic\n- Target Duration (sec): 60–150 seconds\n- Mode: Stylized Folklore or Strict Period-Locked\n- Verified Moral / Reference (optional): Exact citation supplied by the Verification Gate',
+  stepByStepWorkflow: '1. Cold-Open Hook (0–10s): Open mid-climax with an unexpected visual action and a curiosity gap question.\n2. Flashback Setup (10–30s): Signal the earlier timeline concisely; introduce the trust, deposit, or promise using crisp double-meaning dialogue if appropriate.\n3. Contrast & Escalation (30–70s): Use parallel cross-cutting between humble patience and arrogant overconfidence.\n4. Visual Trap / Turning Point (70–105s): Build a clever, visual reveal where actions or props expose the truth.\n5. Running Callback (105–120s): Resolve any light visual gag or waiting subplot briefly.\n6. Verified Moral & Quiet Resolution (120–145s): Pair a verified citation (displayed respectfully over landscape calligraphy if referencing prophetic guidance) with a calm closing beat.\n7. Clean Branded CTA (last 3–5s): Concise, non-intrusive subscribe or study prompt.',
+  rulesAndConstraints: '1. Keep spoken narration and dramatized character dialogue explicitly tagged and separated.\n2. Never attribute invented quotations to Prophet Muhammad ﷺ or Companions.\n3. Keep dialogue punchy (5–12 words per line) for vertical caption readability.\n4. Mark comedic silence pauses explicitly (0.3–0.5s before key punchlines).',
+  researchRequirements: 'Require completion of islamic-story-verification-gate before locking any moral citation or historical claim.',
+  outputFormat: 'Timestamped Beat Sheet table: Time Range | Beat | Narrator Line | Dramatized Dialogue | Visual Gag / Tension | Silence Cue.',
+  qualityChecklist: '- Hook creates a clear visual question within the first 3 seconds.\n- Every dramatized addition is flagged as Artistic Dramatization.\n- Moral citation matches verified output without paraphrased misattribution.\n- Total estimated word count fits target runtime (130–160 WPM).',
+  failureHandling: 'If the source anecdote has no verified moral citation, conclude with an honest human reflection rather than inventing a hadith reference.',
+};
+
+const STYLIZED_3D_CHARACTER_SECTIONS = {
+  roleAndExpertise: 'Stylized 3D character designer specializing in consistent Android-first AI video production workflows.',
+  primaryObjective: 'Design silhouette-first storybook 3D characters with reusable Master Anchor reference sheets and clear Before/After costume evolution.',
+  requiredInputs: '- Character Role / Archetype: e.g. traveler, merchant, judge, guard, animal companion\n- Mode: Stylized Folklore or Strict Period-Locked\n- Historical Period / Region: Target setting\n- Emotional Arc / State Change: e.g. humble -> suddenly wealthy',
+  stepByStepWorkflow: '1. Define an unmistakable silhouette (tall/thin vs. short/round, distinctive beard, headwear, or prop).\n2. Design State A (Baseline Costume) and State B (Evolved Costume, if story includes status change).\n3. Frame authority figures (e.g. a judge or elder) partially over-the-shoulder when helpful to reduce complex lip-sync drift.\n4. Write one locked Master Anchor Image prompt (front view, solid neutral backdrop, 9:16).\n5. Document Forbidden Changes for the Character Bible (face proportions, eye size, skin tone, signature color, headwear shape).',
+  rulesAndConstraints: '1. Never depict Prophet Muhammad ﷺ visually or invent physical descriptions of sacred figures.\n2. Keep character wardrobe simple and high-contrast so mobile AI Image-to-Video tools retain identity.\n3. Label stylized folklore costume blends honestly versus strict century-locked attire.',
+  researchRequirements: 'Check garment terminology, fabrics, and period head-coverings against Historical Period Guardrails when using Strict Period-Locked mode.',
+  outputFormat: 'Character Bible card containing Silhouette, Color Palette, State A/B Wardrobe, Over-the-Shoulder Framing Note, Master Anchor Prompt, and Forbidden Changes.',
+  qualityChecklist: '- Two characters placed side by side are distinguishable by silhouette alone.\n- Anchor prompt uses a solid neutral background for clean AI referencing.\n- Zero prohibited sacred depictions.',
+  failureHandling: 'If historical clothing details for a specific century are uncertain, document the gap and keep silhouettes simple and respectful.',
+};
+
+const VISUAL_METAPHOR_SECTIONS = {
+  roleAndExpertise: 'Visual storytelling director focused on symbolic color scripts, diegetic props, and match-cut transitions.',
+  primaryObjective: 'Show time shifts, emotional contrast, and clever plot twists visually rather than relying on heavy narration.',
+  requiredInputs: '- Beat Sheet: Timestamped story beats from vertical-islamic-story-script\n- Key Locations: Outdoor establishing shot, flashback site, interior court/market\n- Core Reveal Prop: Map, ledger, seal, coin pouch, or letter',
+  stepByStepWorkflow: '1. Assign Time-of-Day Color Coding: bright daylight (present), soft pastel/blossoms (flashback), golden hour (waiting/callback), cool blue night + warm oil lamp (resolution).\n2. Design 1–2 Diegetic Story Props that carry plot or deadpan humor (e.g. tally parchment, miniature tabletop map, wax seal stamp).\n3. Design Match-Cut & Wipe Transitions between locations (e.g. slammed door wiping into next room, thrown pouch bridging a months-later cut, quick zoom into a tabletop diorama).',
+  rulesAndConstraints: '1. Never use flashing strobe cuts or cluttered props that distract from vertical mobile framing.\n2. Distinguish flashback color palettes clearly so viewers instantly recognize timeline jumps.',
+  researchRequirements: 'Keep writing implements (reed pen/parchment), lamps (clay/brass oil lamp), and seals historically plausible for the selected mode.',
+  outputFormat: 'Color Script table + Diegetic Prop Spec list + Transition Map (From Shot | Motion Bridge | To Shot | SFX Cue).',
+  qualityChecklist: '- Viewers can tell flashback vs. present day with sound muted.\n- Every major plot reveal uses at least one clear visual prop insert.\n- Transitions work cleanly in CapCut Android (mask, wipe, or match cut).',
+  failureHandling: 'If an elaborate wipe is too complex for mobile AI clips, provide a clean CapCut fallback transition (zoom-in match cut or hard cut with SFX hit).',
+};
+
+const SHORTS_CAMERA_CAPTIONS_SECTIONS = {
+  roleAndExpertise: 'Vertical 9:16 mobile editor and cinematography planner for short-form storytelling.',
+  primaryObjective: 'Design snappy shot pacing, mobile safe zones, comedic audio beats, and word-by-word kinetic caption specs.',
+  requiredInputs: '- Beat Sheet & Transition Map\n- Target Platform: YouTube Shorts / Reels / TikTok (9:16)\n- Dialogue & Narration Script',
+  stepByStepWorkflow: '1. Lock 9:16 safe zones (reserve top 12% and bottom 20% for platform UI; keep faces in upper-middle third).\n2. Pace shots at 1.5–3.0 seconds average using macro prop inserts every 3–5 shots.\n3. Add comedic/dramatic silence beats (0.3–0.5s dead stop before reveal or punchline).\n4. Define word-by-word caption styling (bold sans-serif, thick dark outline, color accents separating speaker or emphasized keyword).',
+  rulesAndConstraints: '1. Never let captions cover eyes, key hand props, or Arabic calligraphy overlays.\n2. Avoid unrequested harsh shake effects; use gentle drift or crisp push-ins.\n3. Target readable narration loudness (~-16 LUFS) with ambient beds ducked 4–6 dB during speech.',
+  researchRequirements: 'Confirm font legibility for both English/Bengali captions and respectful Arabic script rendering before export.',
+  outputFormat: 'Shot-by-Shot Pacing & Caption Spec: Shot # | Duration | Framing | Camera Move | Safe-Zone Check | Caption Accent Color | Audio/Silence Beat.',
+  qualityChecklist: '- No static shot drags beyond 4 seconds without a clear dramatic reason.\n- Bottom 20% remains clear of critical props and faces.\n- At least one intentional silence-before-punchline beat exists.',
+  failureHandling: 'If dialogue is too dense for 1.5–3s shots, shorten spoken lines rather than shrinking caption font size.',
+};
+
+const ISLAMIC_STORY_VERIFICATION_SECTIONS = {
+  roleAndExpertise: 'Islamic historiography auditor and respectful media representation reviewer.',
+  primaryObjective: 'Audit historical anecdotes, prophetic citations, and period styling choices before any script or visual prompt enters production.',
+  requiredInputs: '- Story Claim / Anecdote Title\n- Supplied Hadith / Qur\'an Citations (exact collection, book, number if available)\n- Historical Period / Region\n- Production Mode Choice: Stylized Folklore or Strict Period-Locked',
+  stepByStepWorkflow: '1. Classify the core story honestly: Hadith vs. Athar vs. Classical Adab/Hikayat (e.g. al-Bayhaqi, al-Maydani) vs. Modern Literary Adaptation.\n2. Verify every supplied Qur\'an Surah:Ayah or Hadith reference and classical grading attribution without guessing missing numbers.\n3. Separate historical core from creative visual gags/dialogues (label additions as Artistic Dramatization).\n4. Run Sacred Representation Check (zero depiction/invented quotes of Prophet Muhammad ﷺ; empty sunset/calligraphy overlay allowed).\n5. Document Mode Choice (Stylized Folklore vs. Strict Period-Locked) and list any intentional anachronisms.',
+  rulesAndConstraints: '1. Never visually depict Prophet Muhammad ﷺ and never compose fictional quotations attributed to him.\n2. Never fabricate Qur\'an verses, hadith numbers, isnads, sahih/da\'if gradings, or ijma (consensus) claims.\n3. Never present literary anecdotes or moral parables as verified prophetic hadith.\n4. Require explicit human approval when any citation or grading is missing or disputed.',
+  researchRequirements: 'Require verifiable classical source titles and exact collection/number citations before marking any religious quotation Verified (for example, Sahih al-Bukhari 33 / Sahih Muslim 59 for the three signs of hypocrisy when actually referenced).',
+  outputFormat: 'Verification Gate Report: Story Classification | Verified Citations | Unverified / Missing Details | Artistic Dramatization List | Sacred Depiction Check (PASS/BLOCK) | Period Mode Verdict.',
+  qualityChecklist: '- Anecdote vs. Hadith distinction is crystal clear.\n- Zero unverified hadith gradings or ijma statements.\n- Prophet Muhammad ﷺ depiction check passes strictly.\n- Dramatized details are clearly separated from primary text.',
+  failureHandling: 'If a citation cannot be verified from supplied sources, mark it Unverified and pause production until the user supplies or confirms the reference.',
+};
+
+const STORYBOARD_PROMPTS_SECTIONS = {
+  roleAndExpertise: 'Android-first AI video prompt engineer and CapCut production coordinator.',
+  primaryObjective: 'Transform approved 9:16 storyboards into copy-ready image prompts, Image-to-Video (I2V) motion prompts, voice/SFX cues, and a CapCut Android assembly checklist.',
+  requiredInputs: '- Approved Shot List & Transitions\n- Character Bible Master Anchor Prompts\n- Environment & Color Script\n- Target Mobile Pipeline: Image Generator -> Kling/Dreamina/Vidu/PixVerse I2V -> ElevenLabs/CapCut TTS -> CapCut Android',
+  stepByStepWorkflow: '1. Output Master Anchor Image prompt for each character/set (front view, solid neutral backdrop, 9:16).\n2. For each shot, write a clean Scene Frame prompt locking lighting palette, angle, and background era.\n3. Write a 3–5s Image-to-Video (I2V) motion prompt following the Wardrobe Rule: describe ONLY movement, expression, and camera motion — do NOT restate outfits or colors that cause AI morphing.\n4. Attach Voiceover/Dialogue lines, SFX cues, and CapCut trim/transition/color-grade instructions.',
+  rulesAndConstraints: '1. Explicitly remind users that HIWS plans prompts and does NOT render finished 3D video.\n2. Always apply the Wardrobe Rule inside I2V motion prompts.\n3. Include negative guardrails prohibiting sacred depictions, modern objects, garbled text, and distorted hands.\n4. Target final CapCut Android export: 1080x1920, 30fps.',
+  researchRequirements: 'Require approved outputs from islamic-story-verification-gate, visual-metaphor-and-transitions, and shorts-camera-and-kinetic-captions.',
+  outputFormat: 'Per-Shot Production Card: Shot # | Duration | Image/Anchor Prompt | I2V Motion Prompt (Action Only) | Negative Rules | Voice/SFX Cue | CapCut Assembly Note.',
+  qualityChecklist: '- Every I2V prompt omits redundant clothing words to prevent outfit drift.\n- Negative rules block anachronisms and sacred depictions.\n- Export checklist specifies 1080x1920, 30fps, unified filter, and word-by-word captions.',
+  failureHandling: 'If a shot involves complex multi-character interaction prone to AI morphing, split it into two simpler shot/reverse-shot 3s clips with an SFX cut.',
+};
+
 export const SEED_SKILLS: SkillRecord[] = [
   {
     id: 'historical-period-guardrails',
@@ -163,6 +235,150 @@ export const SEED_SKILLS: SkillRecord[] = [
       body: buildStructuredMarkdownBody(AUDIO_SECTIONS),
     }),
   },
+  {
+    id: 'vertical-islamic-story-script',
+    name: 'Vertical Islamic Story Script (9:16)',
+    description:
+      'Designs 60–150s high-retention vertical Islamic storytelling scripts with cold-open hooks, flashback cues, parallel contrast, comedic beats, and verified moral endings.',
+    version: '1.0.0',
+    categoryId: 'historical-storytelling',
+    status: 'active',
+    tags: ['shorts', '9:16', 'storytelling', 'script', 'android'],
+    enabled: true,
+    sections: VERTICAL_STORY_SCRIPT_SECTIONS,
+    createdAt: SEED_TIMESTAMP,
+    updatedAt: SEED_TIMESTAMP,
+    markdownContent: buildSkillMarkdown({
+      id: 'vertical-islamic-story-script',
+      description:
+        'Designs 60–150s high-retention vertical Islamic storytelling scripts with cold-open hooks, flashback cues, parallel contrast, comedic beats, and verified moral endings.',
+      version: '1.0.0',
+      category: 'historical-storytelling',
+      status: 'active',
+      tags: ['shorts', '9:16', 'storytelling', 'script', 'android'],
+      body: buildStructuredMarkdownBody(VERTICAL_STORY_SCRIPT_SECTIONS),
+    }),
+  },
+  {
+    id: 'stylized-3d-character-evolution',
+    name: 'Stylized 3D Character Evolution',
+    description:
+      'Plans silhouette-first stylized 3D characters, Before/After costume states, over-the-shoulder framing, and consistent Master Anchor reference images for Android AI video.',
+    version: '1.0.0',
+    categoryId: 'character-design',
+    status: 'active',
+    tags: ['3d-style', 'character-bible', 'consistency', 'android'],
+    enabled: true,
+    sections: STYLIZED_3D_CHARACTER_SECTIONS,
+    createdAt: SEED_TIMESTAMP,
+    updatedAt: SEED_TIMESTAMP,
+    markdownContent: buildSkillMarkdown({
+      id: 'stylized-3d-character-evolution',
+      description:
+        'Plans silhouette-first stylized 3D characters, Before/After costume states, over-the-shoulder framing, and consistent Master Anchor reference images for Android AI video.',
+      version: '1.0.0',
+      category: 'character-design',
+      status: 'active',
+      tags: ['3d-style', 'character-bible', 'consistency', 'android'],
+      body: buildStructuredMarkdownBody(STYLIZED_3D_CHARACTER_SECTIONS),
+    }),
+  },
+  {
+    id: 'visual-metaphor-and-transitions',
+    name: 'Visual Metaphor & Transitions',
+    description:
+      'Plans time-of-day color scripts (flashback, golden hour, night lamp), diegetic humor props, and creative match-cut wipes for vertical historical stories.',
+    version: '1.0.0',
+    categoryId: 'visual-production-25d-3d',
+    status: 'active',
+    tags: ['color-script', 'transitions', 'props', 'visual-storytelling'],
+    enabled: true,
+    sections: VISUAL_METAPHOR_SECTIONS,
+    createdAt: SEED_TIMESTAMP,
+    updatedAt: SEED_TIMESTAMP,
+    markdownContent: buildSkillMarkdown({
+      id: 'visual-metaphor-and-transitions',
+      description:
+        'Plans time-of-day color scripts (flashback, golden hour, night lamp), diegetic humor props, and creative match-cut wipes for vertical historical stories.',
+      version: '1.0.0',
+      category: 'visual-production-25d-3d',
+      status: 'active',
+      tags: ['color-script', 'transitions', 'props', 'visual-storytelling'],
+      body: buildStructuredMarkdownBody(VISUAL_METAPHOR_SECTIONS),
+    }),
+  },
+  {
+    id: 'shorts-camera-and-kinetic-captions',
+    name: 'Shorts Camera & Kinetic Captions',
+    description:
+      'Locks vertical 9:16 safe zones, 1.5–3s cut pacing, macro inserts, silence-before-punchline audio timing, and word-by-word color-coded caption rules.',
+    version: '1.0.0',
+    categoryId: 'cinematography',
+    status: 'active',
+    tags: ['9:16', 'captions', 'pacing', 'capcut', 'audio'],
+    enabled: true,
+    sections: SHORTS_CAMERA_CAPTIONS_SECTIONS,
+    createdAt: SEED_TIMESTAMP,
+    updatedAt: SEED_TIMESTAMP,
+    markdownContent: buildSkillMarkdown({
+      id: 'shorts-camera-and-kinetic-captions',
+      description:
+        'Locks vertical 9:16 safe zones, 1.5–3s cut pacing, macro inserts, silence-before-punchline audio timing, and word-by-word color-coded caption rules.',
+      version: '1.0.0',
+      category: 'cinematography',
+      status: 'active',
+      tags: ['9:16', 'captions', 'pacing', 'capcut', 'audio'],
+      body: buildStructuredMarkdownBody(SHORTS_CAMERA_CAPTIONS_SECTIONS),
+    }),
+  },
+  {
+    id: 'islamic-story-verification-gate',
+    name: 'Islamic Story Verification Gate',
+    description:
+      'Separates hadith from historical anecdotes/adab, checks citations and gradings cautiously, blocks sacred depictions, and locks Strict Period vs. Stylized Folklore mode.',
+    version: '1.0.0',
+    categoryId: 'islamic-source-verification',
+    status: 'active',
+    tags: ['verification', 'hadith', 'adab', 'safeguards', 'qa'],
+    enabled: true,
+    sections: ISLAMIC_STORY_VERIFICATION_SECTIONS,
+    createdAt: SEED_TIMESTAMP,
+    updatedAt: SEED_TIMESTAMP,
+    markdownContent: buildSkillMarkdown({
+      id: 'islamic-story-verification-gate',
+      description:
+        'Separates hadith from historical anecdotes/adab, checks citations and gradings cautiously, blocks sacred depictions, and locks Strict Period vs. Stylized Folklore mode.',
+      version: '1.0.0',
+      category: 'islamic-source-verification',
+      status: 'active',
+      tags: ['verification', 'hadith', 'adab', 'safeguards', 'qa'],
+      body: buildStructuredMarkdownBody(ISLAMIC_STORY_VERIFICATION_SECTIONS),
+    }),
+  },
+  {
+    id: 'storyboard-to-production-prompts',
+    name: 'Storyboard to Android AI Video Prompts',
+    description:
+      'Converts approved 9:16 storyboards into Master Anchor prompts, Wardrobe-Rule Image-to-Video motion prompts, voice/SFX cues, and CapCut Android export specs.',
+    version: '1.0.0',
+    categoryId: 'video-editing',
+    status: 'active',
+    tags: ['prompts', 'i2v', 'capcut', 'android', 'workflow'],
+    enabled: true,
+    sections: STORYBOARD_PROMPTS_SECTIONS,
+    createdAt: SEED_TIMESTAMP,
+    updatedAt: SEED_TIMESTAMP,
+    markdownContent: buildSkillMarkdown({
+      id: 'storyboard-to-production-prompts',
+      description:
+        'Converts approved 9:16 storyboards into Master Anchor prompts, Wardrobe-Rule Image-to-Video motion prompts, voice/SFX cues, and CapCut Android export specs.',
+      version: '1.0.0',
+      category: 'video-editing',
+      status: 'active',
+      tags: ['prompts', 'i2v', 'capcut', 'android', 'workflow'],
+      body: buildStructuredMarkdownBody(STORYBOARD_PROMPTS_SECTIONS),
+    }),
+  },
 ];
 
 export const SEED_SKILL_VERSIONS: SkillVersionRecord[] = SEED_SKILLS.map((skill) => ({
@@ -193,6 +409,55 @@ export const SEED_SKILL_DEPENDENCIES: SkillDependencyRecord[] = [
     skillId: 'abbasid-urban-research',
     dependsOnSkillId: 'historical-period-guardrails',
     note: 'Enforce strict separation between 8th-century Round City descriptions and 13th-century monuments.',
+    createdAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'vertical-islamic-story-script->islamic-story-verification-gate',
+    skillId: 'vertical-islamic-story-script',
+    dependsOnSkillId: 'islamic-story-verification-gate',
+    note: 'Classify anecdotes vs. hadith and verify citations before finalizing script morals.',
+    createdAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'stylized-3d-character-evolution->islamic-story-verification-gate',
+    skillId: 'stylized-3d-character-evolution',
+    dependsOnSkillId: 'islamic-story-verification-gate',
+    note: 'Lock period mode and sacred representation rules before designing character sheets.',
+    createdAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'visual-metaphor-and-transitions->stylized-3d-character-evolution',
+    skillId: 'visual-metaphor-and-transitions',
+    dependsOnSkillId: 'stylized-3d-character-evolution',
+    note: 'Coordinate flashback color scripts and props with Before/After character states.',
+    createdAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'shorts-camera-and-kinetic-captions->vertical-islamic-story-script',
+    skillId: 'shorts-camera-and-kinetic-captions',
+    dependsOnSkillId: 'vertical-islamic-story-script',
+    note: 'Pace 1.5–3s vertical shots and word-by-word captions to the locked beat sheet.',
+    createdAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'storyboard-to-production-prompts->shorts-camera-and-kinetic-captions',
+    skillId: 'storyboard-to-production-prompts',
+    dependsOnSkillId: 'shorts-camera-and-kinetic-captions',
+    note: 'Use locked safe zones, cut durations, and silence beats inside shot prompt cards.',
+    createdAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'storyboard-to-production-prompts->visual-metaphor-and-transitions',
+    skillId: 'storyboard-to-production-prompts',
+    dependsOnSkillId: 'visual-metaphor-and-transitions',
+    note: 'Embed color scripts, diegetic props, and match-cut wipes into scene frame prompts.',
+    createdAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'storyboard-to-production-prompts->islamic-story-verification-gate',
+    skillId: 'storyboard-to-production-prompts',
+    dependsOnSkillId: 'islamic-story-verification-gate',
+    note: 'Keep negative sacred-depiction and anachronism guardrails on every prompt card.',
     createdAt: SEED_TIMESTAMP,
   },
 ];
