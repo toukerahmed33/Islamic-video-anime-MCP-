@@ -1,0 +1,253 @@
+/**
+ * HIWS MCP Server v2.0.0 — Unified factory & capability catalogs.
+ *
+ * Uses official @modelcontextprotocol/server v2.6.0 (runtime-agnostic for
+ * Node.js Express, stdio, and Cloudflare Workers).
+ */
+import { McpServer } from '@modelcontextprotocol/server';
+import { registerAllHiwsPrompts } from './prompts/index';
+import { registerAllHiwsResources } from './resources/index';
+import { registerHistoricalTools } from './tools/historical';
+import { registerProductionTools } from './tools/production';
+import { registerVisualTools } from './tools/visual';
+import { registerWorkflowTools } from './tools/workflows';
+import { STORAGE_BOUNDARY_NOTICE } from './utils/safeguards';
+
+export const HIWS_MCP_SERVER_INFO = {
+  name: 'historical-islamic-world-studio',
+  version: '2.0.0',
+} as const;
+
+export const HIWS_MCP_SDK_LABEL = '@modelcontextprotocol/server v2.6.0';
+export const HIWS_AUTH_MODE_LABEL = 'Static Bearer Token (MCP_AUTH_TOKEN) — NOT full OAuth 2.1';
+
+export interface McpToolCatalogEntry {
+  name: string;
+  category: 'Historical Knowledge' | 'Visual Planning' | 'Production & QA' | 'Workflow Orchestration' | 'Legacy Compatibility';
+  description: string;
+  classification: 'Built-in reference' | 'Rule-based planner' | 'Safeguard validator' | 'Legacy alias';
+}
+
+export interface McpResourceCatalogEntry {
+  uri: string;
+  name: string;
+  category: 'System' | 'Historical Knowledge' | 'Production Templates' | 'Quality & Safeguards' | 'Legacy Compatibility' | 'Template';
+  description: string;
+  classification: 'Built-in reference' | 'Example template' | 'Policy charter' | 'Legacy alias' | 'Dynamic template';
+}
+
+export interface McpPromptCatalogEntry {
+  name: string;
+  category: 'Research' | 'Visual Design' | 'Production & Audio' | 'Quality Control';
+  description: string;
+}
+
+export const PHASE8_TOOL_CATALOG: McpToolCatalogEntry[] = [
+  {
+    name: 'get_period_profile',
+    category: 'Historical Knowledge',
+    description: 'Retrieve a packaged period summary, date range, region, context, references, and uncertainty notes.',
+    classification: 'Built-in reference',
+  },
+  {
+    name: 'get_city_profile',
+    category: 'Historical Knowledge',
+    description: 'Retrieve a period-separated city profile (geography, architecture, culture, evidence). Supports legacy identifier alias.',
+    classification: 'Built-in reference',
+  },
+  {
+    name: 'verify_historical_claim',
+    category: 'Historical Knowledge',
+    description: 'Evaluate a historical claim strictly against supplied sources; never fabricates citations or live research.',
+    classification: 'Safeguard validator',
+  },
+  {
+    name: 'search_knowledge_library',
+    category: 'Historical Knowledge',
+    description: 'Search built-in packaged server knowledge and optional supplied user context (never accesses browser IndexedDB).',
+    classification: 'Built-in reference',
+  },
+  {
+    name: 'get_historical_timeline',
+    category: 'Historical Knowledge',
+    description: 'Return chronological packaged events with region/year filters while preserving approximate dates.',
+    classification: 'Built-in reference',
+  },
+  {
+    name: 'create_character_profile',
+    category: 'Visual Planning',
+    description: 'Generate a historical character design specification, consistency rules, and visual prompt with Islamic safeguards.',
+    classification: 'Rule-based planner',
+  },
+  {
+    name: 'create_environment_profile',
+    category: 'Visual Planning',
+    description: 'Generate a period-locked environment profile, accuracy notes, and visual prompt specification.',
+    classification: 'Rule-based planner',
+  },
+  {
+    name: 'generate_scene_breakdown',
+    category: 'Production & QA',
+    description: 'Transform a script or narrative into a rule-based planning scene list with durations and safeguard checks.',
+    classification: 'Rule-based planner',
+  },
+  {
+    name: 'generate_3d_scene_prompt',
+    category: 'Production & QA',
+    description: 'Produce a structured 3D/2.5D scene planning prompt (lighting, composition, movement, negatives).',
+    classification: 'Rule-based planner',
+  },
+  {
+    name: 'generate_camera_plan',
+    category: 'Production & QA',
+    description: 'Suggest camera angle, shot size, movement, lens focal length, composition, and lighting notes.',
+    classification: 'Rule-based planner',
+  },
+  {
+    name: 'generate_audio_plan',
+    category: 'Production & QA',
+    description: 'Create a voice-first audio production plan (dialogue, narration, ambient bed, foley, music direction).',
+    classification: 'Rule-based planner',
+  },
+  {
+    name: 'run_historical_qa',
+    category: 'Production & QA',
+    description: 'Audit scenes, claims, and profiles for anachronisms, mixed centuries, unsupported claims, and sensitivity risks.',
+    classification: 'Safeguard validator',
+  },
+];
+
+export const PHASE10_WORKFLOW_TOOL_CATALOG: McpToolCatalogEntry[] = [
+  {
+    name: 'list_workflows',
+    category: 'Workflow Orchestration',
+    description: 'List the 5 packaged HIWS orchestration workflows with step counts and approval gate summaries.',
+    classification: 'Built-in reference',
+  },
+  {
+    name: 'get_workflow_details',
+    category: 'Workflow Orchestration',
+    description: 'Retrieve the full ordered step graph, dependencies, and approval gates of a packaged workflow.',
+    classification: 'Built-in reference',
+  },
+  {
+    name: 'validate_workflow',
+    category: 'Workflow Orchestration',
+    description: 'Validate step keys, missing/self dependencies, and circular dependency cycles deterministically.',
+    classification: 'Safeguard validator',
+  },
+  {
+    name: 'prepare_workflow_execution',
+    category: 'Workflow Orchestration',
+    description: 'Validate required inputs, compute topological order, and list approval gates prior to running.',
+    classification: 'Rule-based planner',
+  },
+  {
+    name: 'execute_local_workflow',
+    category: 'Workflow Orchestration',
+    description: 'Execute a packaged workflow deterministically in local rule-based mode (no external LLM calls).',
+    classification: 'Rule-based planner',
+  },
+  {
+    name: 'get_workflow_run_status',
+    category: 'Workflow Orchestration',
+    description: 'Inspect a supplied workflow run snapshot (reminds callers IndexedDB runs remain local).',
+    classification: 'Built-in reference',
+  },
+  {
+    name: 'export_workflow_result',
+    category: 'Workflow Orchestration',
+    description: 'Export a deterministic local workflow run result as Markdown, JSON, or CSV.',
+    classification: 'Rule-based planner',
+  },
+];
+
+export const ALL_STANDALONE_TOOL_CATALOG: McpToolCatalogEntry[] = [
+  ...PHASE8_TOOL_CATALOG,
+  ...PHASE10_WORKFLOW_TOOL_CATALOG,
+];
+
+export const LEGACY_TOOL_CATALOG: McpToolCatalogEntry[] = [
+  {
+    name: 'list_historical_periods',
+    category: 'Legacy Compatibility',
+    description: 'Legacy v1 tool listing packaged historical periods with optional keyword filter.',
+    classification: 'Legacy alias',
+  },
+  {
+    name: 'validate_skill_frontmatter',
+    category: 'Legacy Compatibility',
+    description: 'Legacy v1 tool validating Agent Skills SKILL.md YAML frontmatter using Zod 4.',
+    classification: 'Legacy alias',
+  },
+  {
+    name: 'build_scene_spec_outline',
+    category: 'Legacy Compatibility',
+    description: 'Legacy v1 tool generating a structured documentary/2.5D scene specification outline.',
+    classification: 'Legacy alias',
+  },
+];
+
+export const MCP_RESOURCE_CATALOG: McpResourceCatalogEntry[] = [
+  { uri: 'hiws://about', name: 'About HIWS MCP Server', category: 'System', description: 'Purpose, version, and local-storage boundary notice.', classification: 'Built-in reference' },
+  { uri: 'hiws://skills/catalog', name: 'Skills Catalog', category: 'System', description: 'Built-in skill domains summary (custom skills stay in IndexedDB).', classification: 'Built-in reference' },
+  { uri: 'hiws://history/periods', name: 'Historical Periods', category: 'Historical Knowledge', description: '8 core Islamic historical periods with separation guardrails.', classification: 'Built-in reference' },
+  { uri: 'hiws://history/timelines', name: 'Historical Timelines', category: 'Historical Knowledge', description: 'Chronological milestones preserving approximate/uncertain dates.', classification: 'Built-in reference' },
+  { uri: 'hiws://history/cities', name: 'Historical Cities', category: 'Historical Knowledge', description: '7 period-separated historical city reference profiles.', classification: 'Built-in reference' },
+  { uri: 'hiws://history/architecture', name: 'Historical Architecture', category: 'Historical Knowledge', description: 'Century-locked materials, structural features, and guardrails.', classification: 'Built-in reference' },
+  { uri: 'hiws://history/culture', name: 'Historical Culture', category: 'Historical Knowledge', description: 'Bookmen quarters, caravan trade, and waqf civic context.', classification: 'Built-in reference' },
+  { uri: 'hiws://production/scene-templates', name: 'Scene Templates', category: 'Production Templates', description: 'Example 2.5D and documentary scene planning templates.', classification: 'Example template' },
+  { uri: 'hiws://production/camera-templates', name: 'Camera & Lens Templates', category: 'Production Templates', description: 'Optical focal length planning presets (14mm–135mm).', classification: 'Example template' },
+  { uri: 'hiws://production/audio-templates', name: 'Audio Planning Templates', category: 'Production Templates', description: 'Voice-first mixing priority and period foley guidance.', classification: 'Example template' },
+  { uri: 'hiws://quality/historical-rules', name: 'Historical Integrity Rules', category: 'Quality & Safeguards', description: 'Source honesty, period separation, and uncertainty charter.', classification: 'Policy charter' },
+  { uri: 'hiws://quality/islamic-visual-safeguards', name: 'Islamic Visual Safeguards', category: 'Quality & Safeguards', description: 'Strict safeguards including Prophet Muhammad ﷺ protections.', classification: 'Policy charter' },
+  { uri: 'hiws://periods', name: 'Packaged Periods (Legacy)', category: 'Legacy Compatibility', description: 'Legacy alias for hiws://history/periods.', classification: 'Legacy alias' },
+  { uri: 'hiws://guidelines/historical-integrity', name: 'Integrity Guidelines (Legacy)', category: 'Legacy Compatibility', description: 'Legacy alias for hiws://quality/historical-rules.', classification: 'Legacy alias' },
+  { uri: 'hiws://cities/{slug}', name: 'City Profile Template', category: 'Template', description: 'Dynamic template resource returning a period city profile by slug.', classification: 'Dynamic template' },
+];
+
+export const MCP_PROMPT_CATALOG: McpPromptCatalogEntry[] = [
+  { name: 'historical-documentary', category: 'Research', description: 'Structure a disciplined historical documentary treatment locked to one period.' },
+  { name: 'islamic-history-research', category: 'Research', description: 'Separate Quran, hadith, tafsir, sirah, chronicles, and academic interpretations.' },
+  { name: 'historical-city-reconstruction', category: 'Research', description: 'Plan a period-accurate urban reconstruction with geography and evidence confidence.' },
+  { name: 'historical-character-design', category: 'Visual Design', description: 'Create an anonymous historical archetype profile and consistency sheet.' },
+  { name: 'historical-costume-design', category: 'Visual Design', description: 'Specify historically attested garments, fibers, dyes, and social variations.' },
+  { name: 'architecture-reconstruction', category: 'Visual Design', description: 'Detail building typology, masonry, roofs, doors, lighting, and evidence status.' },
+  { name: 'cinematic-3d-scene', category: 'Production & Audio', description: 'Draft a structured 3D scene planning prompt with lighting, camera, and negatives.' },
+  { name: '2.5d-storyboard', category: 'Production & Audio', description: 'Organize foreground/midground/background parallax layers and shot progression.' },
+  { name: 'documentary-narration', category: 'Production & Audio', description: 'Draft calm, source-honest voiceover narration with uncertainty signposting.' },
+  { name: 'historical-soundscape', category: 'Production & Audio', description: 'Plan period-plausible ambience, foley, voice priority, and silence intervals.' },
+  { name: 'historical-quality-check', category: 'Quality Control', description: 'Audit a draft script or scene list for anachronisms, unsupported claims, and sensitivity.' },
+];
+
+export interface CreateHiwsMcpServerOptions {
+  /** Optional callback to attach runtime-specific legacy compatibility tools (e.g. Node Express). */
+  registerExtraTools?: (server: McpServer) => void;
+}
+
+/**
+ * Creates a fresh stateless McpServer instance per request (Streamable HTTP) or session (stdio).
+ */
+export function createHiwsMcpServer(options?: CreateHiwsMcpServerOptions): McpServer {
+  const server = new McpServer(HIWS_MCP_SERVER_INFO, {
+    capabilities: {
+      tools: {},
+      resources: {},
+      prompts: {},
+    },
+    instructions: `${STORAGE_BOUNDARY_NOTICE} Never depict Prophet Muhammad ﷺ, never fabricate citations/hadith gradings/ijma, and explicitly mark artistic reconstructions.`,
+  });
+
+  registerHistoricalTools(server);
+  registerVisualTools(server);
+  registerProductionTools(server);
+  registerWorkflowTools(server);
+  registerAllHiwsResources(server);
+  registerAllHiwsPrompts(server);
+
+  if (options?.registerExtraTools) {
+    options.registerExtraTools(server);
+  }
+
+  return server;
+}

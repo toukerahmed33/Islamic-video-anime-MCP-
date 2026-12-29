@@ -1,0 +1,6 @@
+{
+  "name": "Historical Islamic World Studio",
+  "description": "Personal local-first historical research, cinematic production specification, and MCP v2 toolkit.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

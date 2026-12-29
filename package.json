@@ -1,0 +1,51 @@
+{
+  "name": "react-example",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx server.ts",
+    "start": "tsx server.ts",
+    "build": "vite build",
+    "preview": "vite preview",
+    "mcp:stdio": "tsx mcp-server/stdio.ts",
+    "worker:build": "esbuild mcp-server/src/worker.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:node:* --outfile=mcp-server/dist/worker.mjs",
+    "worker:dev": "npx wrangler dev -c mcp-server/wrangler.toml",
+    "worker:deploy": "npx wrangler deploy -c mcp-server/wrangler.toml --env production",
+    "test:mcp": "tsx --test src/mcp/server.test.ts mcp-server/tests/mcp.test.ts",
+    "test": "tsx --test src/validators/schemas.test.ts src/services/skillMarkdown.test.ts src/services/diff.test.ts src/services/skillsEngine.test.ts src/services/historicalResearch.test.ts src/services/visualProduction.test.ts src/services/sceneBuilder.test.ts src/services/cinemaAudio.test.ts src/services/projectMemory.test.ts src/services/mcpDeployment.test.ts src/services/workflowEngine.test.ts src/mcp/server.test.ts mcp-server/tests/mcp.test.ts",
+    "clean": "rm -rf dist server.js mcp-server/dist",
+    "lint": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@google/genai": "^2.4.0",
+    "@modelcontextprotocol/express": "^2.0.3",
+    "@modelcontextprotocol/node": "^2.1.3",
+    "@modelcontextprotocol/server": "^2.6.0",
+    "@tailwindcss/vite": "^4.3.3",
+    "@vitejs/plugin-react": "^6.1.1",
+    "dexie": "^4.4.7",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "jszip": "^3.10.2",
+    "lucide-react": "^0.546.0",
+    "react": "^19.0.1",
+    "react-dom": "^19.0.1",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1",
+    "vite": "^8.3.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "autoprefixer": "^10.4.21",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "^4.3.3",
+    "tsx": "^4.21.0",
+    "typescript": "^7.0.2",
+    "@types/express": "^4.17.21"
+  }
+}

@@ -1,0 +1,27 @@
+# Copy to mcp-server/wrangler.toml before deploying (requires explicit user confirmation).
+# Do NOT commit real tokens, API keys, or secrets into wrangler.toml!
+# Set your Bearer token securely via:
+#   npx wrangler secret put MCP_AUTH_TOKEN
+# For production env:
+#   npx wrangler secret put MCP_AUTH_TOKEN --env production
+
+name = "hiws-mcp-server"
+main = "src/worker.ts"
+compatibility_date = "2025-04-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Default / Development configuration
+[vars]
+ENVIRONMENT = "development"
+# Comma-separated browser origins allowed to call /mcp, /health, /api/mcp/info (no wildcards!).
+# Non-browser clients such as Claude cloud connectors omit Origin and still require MCP_AUTH_TOKEN.
+MCP_ALLOWED_ORIGINS = ""
+APP_URL = ""
+
+[env.production]
+name = "hiws-mcp-server-prod"
+[env.production.vars]
+ENVIRONMENT = "production"
+# Set this to your HIWS web app domain(s), e.g. "hiws.example.com" (no wildcards).
+MCP_ALLOWED_ORIGINS = ""
+APP_URL = ""
