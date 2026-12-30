@@ -141,6 +141,27 @@ export const PACKAGED_WORKFLOWS: PackagedWorkflow[] = [
       { stepKey: 'final_qa_export', orderIndex: 6, name: 'Final Historical & Respectful QA Export', stepType: 'export', subtype: 'Production package', dependencies: ['prompt_package'], requiredInputs: [], approvalGate: 'final_export', outputFormat: 'markdown' },
     ],
   },
+  {
+    id: 'wf-advanced-documentary-pipeline',
+    name: 'Advanced Documentary Animation Pipeline (11 Stages)',
+    category: 'Documentary Production',
+    version: 1,
+    description: 'Script-driven 11-stage cinematic documentary workflow supporting manual approval gates or automatic progression across script intelligence, historical claims, bibles, dynamic scenes/shots, cinematography, audio, QA, and multi-format export.',
+    requiredInputs: ['script', 'title', 'aspect_ratio', 'production_mode'],
+    steps: [
+      { stepKey: 'stage_1_parse', orderIndex: 0, name: 'Stage 1: Parse the script', stepType: 'production', subtype: 'Script intelligence', dependencies: [], requiredInputs: ['script'], approvalGate: 'none', outputFormat: 'json' },
+      { stepKey: 'stage_2_structure', orderIndex: 1, name: 'Stage 2: Narrative structure and key events', stepType: 'production', subtype: 'Documentary story architect', dependencies: ['stage_1_parse'], requiredInputs: ['script'], approvalGate: 'none', outputFormat: 'json' },
+      { stepKey: 'stage_3_claims', orderIndex: 2, name: 'Stage 3: Historical claims and evidence', stepType: 'research', subtype: 'Historical research verification', dependencies: ['stage_2_structure'], requiredInputs: ['script'], approvalGate: 'disputed_claims', outputFormat: 'json' },
+      { stepKey: 'stage_4_world_chars', orderIndex: 3, name: 'Stage 4: Characters, locations and environments', stepType: 'visual', subtype: 'Character & Environment Bibles', dependencies: ['stage_3_claims'], requiredInputs: ['script'], approvalGate: 'uncertain_visual', outputFormat: 'json' },
+      { stepKey: 'stage_5_visual_strategy', orderIndex: 4, name: 'Stage 5: Visual storytelling strategy', stepType: 'visual', subtype: 'Cinematic composition', dependencies: ['stage_4_world_chars'], requiredInputs: ['production_mode'], approvalGate: 'none', outputFormat: 'json' },
+      { stepKey: 'stage_6_scenes_shots', orderIndex: 5, name: 'Stage 6: Divide script into scenes and shots', stepType: 'production', subtype: 'Variable scene & shot breakdown', dependencies: ['stage_5_visual_strategy'], requiredInputs: ['script'], approvalGate: 'fictionalized_dialogue', outputFormat: 'json' },
+      { stepKey: 'stage_7_camera_light_anim', orderIndex: 6, name: 'Stage 7: Camera, lighting and animation instructions', stepType: 'production', subtype: 'Cinematography & animation', dependencies: ['stage_6_scenes_shots'], requiredInputs: [], approvalGate: 'none', outputFormat: 'json' },
+      { stepKey: 'stage_8_audio', orderIndex: 7, name: 'Stage 8: Narration, dialogue and sound plans', stepType: 'production', subtype: 'Voice, soundscape & music', dependencies: ['stage_6_scenes_shots'], requiredInputs: [], approvalGate: 'none', outputFormat: 'json' },
+      { stepKey: 'stage_9_prompts', orderIndex: 8, name: 'Stage 9: Image and video generation prompts', stepType: 'visual', subtype: 'Storyboard prompts', dependencies: ['stage_7_camera_light_anim', 'stage_8_audio'], requiredInputs: [], approvalGate: 'uncertain_visual', outputFormat: 'markdown' },
+      { stepKey: 'stage_10_qa', orderIndex: 9, name: 'Stage 10: Continuity and historical quality checks', stepType: 'quality', subtype: 'Documentary quality control', dependencies: ['stage_9_prompts'], requiredInputs: [], approvalGate: 'disputed_claims', outputFormat: 'json' },
+      { stepKey: 'stage_11_export', orderIndex: 10, name: 'Stage 11: Final production package export', stepType: 'export', subtype: 'Multi-format validated export', dependencies: ['stage_10_qa'], requiredInputs: [], approvalGate: 'final_export', outputFormat: 'json' },
+    ],
+  },
 ];
 
 export function validatePackagedWorkflowSteps(steps: Array<{ stepKey: string; dependencies: string[]; orderIndex?: number }>) {

@@ -12,8 +12,8 @@
     "worker:build": "esbuild mcp-server/src/worker.ts --bundle --minify --format=esm --platform=browser --target=es2022 --external:node:* --outfile=mcp-server/dist/worker.mjs",
     "worker:dev": "npx wrangler dev -c mcp-server/wrangler.toml",
     "worker:deploy": "npx wrangler deploy -c mcp-server/wrangler.toml --env production",
-    "test:mcp": "tsx --test src/mcp/server.test.ts mcp-server/tests/mcp.test.ts",
-    "test": "tsx --test src/validators/schemas.test.ts src/services/skillMarkdown.test.ts src/services/diff.test.ts src/services/skillsEngine.test.ts src/services/historicalResearch.test.ts src/services/visualProduction.test.ts src/services/sceneBuilder.test.ts src/services/cinemaAudio.test.ts src/services/projectMemory.test.ts src/services/mcpDeployment.test.ts src/services/workflowEngine.test.ts src/mcp/server.test.ts mcp-server/tests/mcp.test.ts",
+    "test:mcp": "tsx --test src/mcp/server.test.ts mcp-server/tests/mcp.test.ts mcp-server/tests/documentary.test.ts",
+    "test": "tsx --test src/validators/schemas.test.ts src/services/skillMarkdown.test.ts src/services/diff.test.ts src/services/skillsEngine.test.ts src/services/historicalResearch.test.ts src/services/visualProduction.test.ts src/services/sceneBuilder.test.ts src/services/cinemaAudio.test.ts src/services/projectMemory.test.ts src/services/mcpDeployment.test.ts src/services/workflowEngine.test.ts src/mcp/server.test.ts mcp-server/tests/mcp.test.ts mcp-server/tests/documentary.test.ts",
     "clean": "rm -rf dist server.js mcp-server/dist",
     "lint": "tsc --noEmit"
   },

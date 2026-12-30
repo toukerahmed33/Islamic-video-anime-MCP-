@@ -327,8 +327,8 @@ test('Cloudflare Worker entry serves /, /health, /api/mcp/info, CORS preflight, 
   const infoRes = await worker.fetch(new Request('https://hiws-mcp.example.workers.dev/api/mcp/info'), env);
   assert.equal(infoRes.status, 200);
   const infoJson = (await infoRes.json()) as { tools: unknown[]; resources: unknown[]; prompts: unknown[] };
-  assert.equal(infoJson.tools.length, 22);
-  assert.ok(infoJson.resources.length >= 14);
+  assert.equal(infoJson.tools.length, 38);
+  assert.ok(infoJson.resources.length >= 15);
   assert.equal(infoJson.prompts.length, 11);
 
   const optionsRes = await worker.fetch(
@@ -362,6 +362,7 @@ test('Phase 10 MCP workflow tools expose 7 tools and enforce validation, safegua
   assert.ok(listRes.text.includes('wf-historical-documentary'));
   assert.ok(listRes.text.includes('wf-islamic-verification'));
   assert.ok(listRes.text.includes('wf-vertical-islamic-story'));
+  assert.ok(listRes.text.includes('wf-advanced-documentary-pipeline'));
 
   const detailRes = await rpc('tools/call', {
     name: 'get_workflow_details',
@@ -428,7 +429,9 @@ test('Auto Skill Router tools list 10 skills, route English/Bengali prompts in D
   assert.equal(listRes.status, 200);
   assert.ok(listRes.text.includes('vertical-islamic-story-script'));
   assert.ok(listRes.text.includes('storyboard-to-production-prompts'));
-  assert.ok(listRes.text.includes('count') && listRes.text.includes('10'));
+  assert.ok(listRes.text.includes('script-intelligence'));
+  assert.ok(listRes.text.includes('documentary-quality-control'));
+  assert.ok(listRes.text.includes('28'));
 
   const routeBn = await rpc('tools/call', {
     name: 'select_skills_for_script',

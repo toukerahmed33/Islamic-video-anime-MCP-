@@ -7,6 +7,7 @@
 import { McpServer } from '@modelcontextprotocol/server';
 import { registerAllHiwsPrompts } from './prompts/index';
 import { registerAllHiwsResources } from './resources/index';
+import { registerDocumentaryTools } from './tools/documentary';
 import { registerHistoricalTools } from './tools/historical';
 import { registerProductionTools } from './tools/production';
 import { registerSkillTools } from './tools/skills';
@@ -30,6 +31,7 @@ export interface McpToolCatalogEntry {
     | 'Production & QA'
     | 'Workflow Orchestration'
     | 'Auto Skill Router'
+    | 'Documentary Animation Engine'
     | 'Legacy Compatibility';
   description: string;
   classification: 'Built-in reference' | 'Rule-based planner' | 'Safeguard validator' | 'Legacy alias';
@@ -128,7 +130,7 @@ export const PHASE10_WORKFLOW_TOOL_CATALOG: McpToolCatalogEntry[] = [
   {
     name: 'list_workflows',
     category: 'Workflow Orchestration',
-    description: 'List the 6 packaged HIWS orchestration workflows with step counts and approval gate summaries.',
+    description: 'List the 7 packaged HIWS orchestration workflows with step counts and approval gate summaries.',
     classification: 'Built-in reference',
   },
   {
@@ -173,7 +175,7 @@ export const AUTO_SKILL_ROUTER_TOOL_CATALOG: McpToolCatalogEntry[] = [
   {
     name: 'list_skills',
     category: 'Auto Skill Router',
-    description: 'List all 10 packaged HIWS skills with categories, tags, status, and dependencies.',
+    description: 'List all 28 packaged HIWS skills (10 core + 18 documentary) with categories, tags, status, scope, and dependencies.',
     classification: 'Built-in reference',
   },
   {
@@ -190,10 +192,30 @@ export const AUTO_SKILL_ROUTER_TOOL_CATALOG: McpToolCatalogEntry[] = [
   },
 ];
 
+export const DOCUMENTARY_ENGINE_TOOL_CATALOG: McpToolCatalogEntry[] = [
+  { name: 'analyze_documentary_script', category: 'Documentary Animation Engine', description: 'Stage 1: Parse script for subject, period, region, emotions, audience, 2.5D vs 3D mode, and safeguards.', classification: 'Rule-based planner' },
+  { name: 'build_story_structure', category: 'Documentary Animation Engine', description: 'Stage 2: Build organic multi-act documentary arc, turning points, pacing curve, and silence intervals.', classification: 'Rule-based planner' },
+  { name: 'extract_historical_claims', category: 'Documentary Animation Engine', description: 'Stage 3: Extract claims, classify evidence tiers, and flag disputed/unverified sources.', classification: 'Safeguard validator' },
+  { name: 'create_character_bible', category: 'Documentary Animation Engine', description: 'Stage 4: Build Character Bible with locked palette, props, reference sheet specs, and sacred depiction blocks.', classification: 'Rule-based planner' },
+  { name: 'create_environment_bible', category: 'Documentary Animation Engine', description: 'Stage 4: Build period-locked Environment Bible with lighting states, weather rules, and symbolic alternatives.', classification: 'Rule-based planner' },
+  { name: 'generate_shot_list', category: 'Documentary Animation Engine', description: 'Stage 6: Generate variable shot sequences per scene with lenses, angles, DOF, and motivated transitions.', classification: 'Rule-based planner' },
+  { name: 'generate_storyboard_prompts', category: 'Documentary Animation Engine', description: 'Stage 9: Generate image prompts, Wardrobe-Rule I2V video prompts, and negative prompts across 16:9/9:16/1:1.', classification: 'Rule-based planner' },
+  { name: 'generate_cinematic_camera_plan', category: 'Documentary Animation Engine', description: 'Stage 7: Plan camera angle, focal length, DOF, movement, continuity axis, and explicit 2.5D vs true 3D notes.', classification: 'Rule-based planner' },
+  { name: 'generate_animation_instructions', category: 'Documentary Animation Engine', description: 'Stage 7: Plan character acting, micro-expressions, crowd simulation, natural motion, and I2V motion rules.', classification: 'Rule-based planner' },
+  { name: 'generate_lighting_plan', category: 'Documentary Animation Engine', description: 'Stage 7: Plan motivated lighting, Kelvin temperatures, volumetric shafts, atmosphere, and continuity locks.', classification: 'Rule-based planner' },
+  { name: 'generate_soundscape_plan', category: 'Documentary Animation Engine', description: 'Stage 8: Plan period-plausible ambience, foley cues, J/L transitions, silence beats, and loudness headroom.', classification: 'Rule-based planner' },
+  { name: 'generate_music_direction', category: 'Documentary Animation Engine', description: 'Stage 8: Plan scene-based music cues honoring minimal-acoustic, vocal-only, ambient-drone, or no-music policy.', classification: 'Rule-based planner' },
+  { name: 'generate_narration_and_dialogue', category: 'Documentary Animation Engine', description: 'Stage 8: Direct narration cadence, dramatized dialogue labeling, pronunciation, and multilingual subtitles.', classification: 'Rule-based planner' },
+  { name: 'generate_editing_timeline', category: 'Documentary Animation Engine', description: 'Stage 11: Generate contiguous timecoded EDL timeline, 4-track audio layout, LUT notes, and export specs.', classification: 'Rule-based planner' },
+  { name: 'run_documentary_quality_check', category: 'Documentary Animation Engine', description: 'Stage 10: Score readiness and audit Islamic safeguards, anachronisms, mixed eras, and continuity.', classification: 'Safeguard validator' },
+  { name: 'export_production_package', category: 'Documentary Animation Engine', description: 'Stage 11: Zod-validated export in 10 formats including JSON, Storyboard MD, Bibles, Reports, and SKILL.md.', classification: 'Rule-based planner' },
+];
+
 export const ALL_STANDALONE_TOOL_CATALOG: McpToolCatalogEntry[] = [
   ...PHASE8_TOOL_CATALOG,
   ...PHASE10_WORKFLOW_TOOL_CATALOG,
   ...AUTO_SKILL_ROUTER_TOOL_CATALOG,
+  ...DOCUMENTARY_ENGINE_TOOL_CATALOG,
 ];
 
 export const LEGACY_TOOL_CATALOG: McpToolCatalogEntry[] = [
@@ -233,6 +255,7 @@ export const MCP_RESOURCE_CATALOG: McpResourceCatalogEntry[] = [
   { uri: 'hiws://periods', name: 'Packaged Periods (Legacy)', category: 'Legacy Compatibility', description: 'Legacy alias for hiws://history/periods.', classification: 'Legacy alias' },
   { uri: 'hiws://guidelines/historical-integrity', name: 'Integrity Guidelines (Legacy)', category: 'Legacy Compatibility', description: 'Legacy alias for hiws://quality/historical-rules.', classification: 'Legacy alias' },
   { uri: 'hiws://cities/{slug}', name: 'City Profile Template', category: 'Template', description: 'Dynamic template resource returning a period city profile by slug.', classification: 'Dynamic template' },
+  { uri: 'hiws://skills/{id}', name: 'Exportable SKILL.md Template', category: 'Template', description: 'Dynamic template resource returning any of the 28 packaged skills as SKILL.md.', classification: 'Dynamic template' },
 ];
 
 export const MCP_PROMPT_CATALOG: McpPromptCatalogEntry[] = [
@@ -272,6 +295,7 @@ export function createHiwsMcpServer(options?: CreateHiwsMcpServerOptions): McpSe
   registerProductionTools(server);
   registerWorkflowTools(server);
   registerSkillTools(server);
+  registerDocumentaryTools(server);
   registerAllHiwsResources(server);
   registerAllHiwsPrompts(server);
 

@@ -15,58 +15,59 @@ import {
   sanitizeText,
 } from '../utils/safeguards';
 
+import { buildAdvancedSceneBreakdown } from '../utils/documentaryProduction';
+
 export function registerProductionTools(server: McpServer): void {
-  // 8. generate_scene_breakdown
+  // 8. generate_scene_breakdown (backward-compatibly upgraded with 28+ documentary scene fields & variable shot sequences)
   server.registerTool(
     'generate_scene_breakdown',
     {
       description:
-        'Transform a script or historical narrative into a structured planning scene list with character assignments, estimated durations, and historical warnings (rule-based, no external LLM calls).',
+        'Transform a script or historical narrative into a structured cinematic scene breakdown with variable shot sequences, durations, camera/lighting/audio/prompt specs, continuity locks, and historical warnings (backward-compatible; rule-based, no video rendering).',
       inputSchema: generateSceneBreakdownInput,
     },
-    async ({ script_or_narrative, project_context, target_duration_sec, visual_style }) => {
-      const cleanScript = sanitizeText(script_or_narrative, 25_000);
-      const safeguard = checkIslamicAndHistoricalSafeguards(`${cleanScript}\n${project_context ?? ''}`);
-      if (safeguard.blocked) {
-        return formatToolError(safeguard.blockReason ?? 'Blocked by HIWS safeguard.');
-      }
-
-      const rawBlocks = cleanScript
-        .split(/\n{2,}|(?=^#{1,3}\s+)/m)
-        .map((s) => s.trim())
-        .filter((s) => s.length >= 10)
-        .slice(0, 20);
-
-      const blocks = rawBlocks.length > 0 ? rawBlocks : [cleanScript];
-      const perSceneSec = Math.max(4, Math.round(target_duration_sec / blocks.length));
-
-      const scenes = blocks.map((block, idx) => {
-        const speakerMatches = Array.from(block.matchAll(/^([A-Z][A-Za-z ]{2,28}):/gm)).map((m) => m[1].trim());
-        const uniqueChars = Array.from(new Set(speakerMatches));
-        const localCheck = checkIslamicAndHistoricalSafeguards(block);
-        return {
-          sceneNumber: idx + 1,
-          sceneCode: `SC-${String(idx + 1).padStart(2, '0')}`,
-          description: block.slice(0, 800),
-          characterAssignments: uniqueChars.length > 0 ? uniqueChars : ['Anonymous period archetype / narrator'],
-          estimatedDurationSec: perSceneSec,
-          visualStyle: visual_style,
-          historicalWarnings: localCheck.warnings,
-        };
+    async ({
+      script_or_narrative,
+      project_context,
+      target_duration_sec,
+      visual_style,
+      production_mode,
+      aspect_ratio,
+      period,
+      character_bible_ids,
+      environment_bible_ids,
+    }) => {
+      const result = buildAdvancedSceneBreakdown({
+        script: script_or_narrative,
+        projectContext: project_context,
+        targetDurationSec: target_duration_sec,
+        visualStyle: visual_style,
+        productionMode: production_mode,
+        aspectRatio: aspect_ratio,
+        period,
+        characterBibleIds: character_bible_ids,
+        environmentBibleIds: environment_bible_ids,
       });
+
+      if (result.blocked) {
+        return formatToolError(result.blockReason ?? 'Blocked by HIWS safeguard.');
+      }
 
       return formatToolJson({
         storageBoundary: STORAGE_BOUNDARY_NOTICE,
         classification: 'Planning outline (rule-based; no video rendering performed)',
-        targetDurationSec: target_duration_sec,
-        estimatedTotalSec: scenes.reduce((acc, s) => acc + s.estimatedDurationSec, 0),
-        visualStyle: visual_style,
-        sceneCount: scenes.length,
-        scenes,
-        overallWarnings: [
-          ...safeguard.warnings,
-          'Mark dramatized spoken dialogue clearly as reconstruction.',
-        ],
+        schema_version: result.schema_version,
+        production_mode: result.production_mode,
+        production_mode_clarification: result.production_mode_clarification,
+        aspect_ratio: result.aspect_ratio,
+        period: result.period,
+        targetDurationSec: result.targetDurationSec,
+        estimatedTotalSec: result.estimatedTotalSec,
+        visualStyle: result.visualStyle,
+        sceneCount: result.sceneCount,
+        totalShotCount: result.totalShotCount,
+        scenes: result.scenes,
+        overallWarnings: result.overallWarnings,
       });
     }
   );

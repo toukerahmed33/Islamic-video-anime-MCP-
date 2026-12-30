@@ -80,6 +80,11 @@ export const generateSceneBreakdownInput = {
   project_context: z.string().trim().max(3_000).optional(),
   target_duration_sec: z.number().int().min(5).max(7_200).default(60),
   visual_style: z.string().trim().min(2).max(200).default('2.5D illustrated historical realism'),
+  production_mode: z.enum(['2.5d-parallax', 'realistic-3d', 'hybrid']).optional().describe('Explicitly distinguish 2.5D parallax from true 3D production'),
+  aspect_ratio: z.enum(['16:9', '9:16', '1:1']).optional(),
+  period: z.string().trim().max(140).optional(),
+  character_bible_ids: z.array(z.string().trim().max(60)).max(20).optional(),
+  environment_bible_ids: z.array(z.string().trim().max(60)).max(20).optional(),
   context: projectContextSchema.optional(),
 };
 
@@ -187,6 +192,7 @@ export const exportWorkflowResultInput = {
 export const listSkillsInput = {
   category_id: z.string().trim().max(80).optional().describe('Optional skill category filter'),
   status: z.enum(['all', 'active', 'disabled']).default('all'),
+  scope: z.enum(['all', 'core', 'documentary']).default('all').describe('Filter between 10 core studio skills, 18 documentary skills, or all 28'),
   query: z.string().trim().max(120).optional().describe('Optional keyword search'),
 };
 
@@ -209,4 +215,217 @@ export const buildVideoProductionPackInput = {
     .default('auto'),
   target_duration_sec: z.number().int().min(10).max(7_200).default(120),
   skill_ids: z.array(z.string().trim().min(2).max(100)).max(8).optional().describe('Optional explicit skill IDs; omit for automatic selection'),
+};
+
+/* Advanced Documentary Animation Skills Engine (16 Net-New Tool Schemas) */
+
+const progressionModeSchema = z.enum(['manual-approval', 'auto']).default('auto');
+const productionModeSchema = z.enum(['2.5d-parallax', 'realistic-3d', 'hybrid']);
+const aspectRatioSchema = z.enum(['16:9', '9:16', '1:1']);
+
+export const analyzeDocumentaryScriptInput = {
+  script: z.string().trim().min(10).max(25_000),
+  target_audience: z.string().trim().max(200).optional(),
+  preferred_style: z.enum(['auto', '2.5d-parallax', 'realistic-3d', 'hybrid']).default('auto'),
+  aspect_ratio: aspectRatioSchema.optional(),
+  progression_mode: progressionModeSchema,
+};
+
+export const buildStoryStructureInput = {
+  script: z.string().trim().min(10).max(25_000),
+  target_duration_sec: z.number().int().min(15).max(7_200).optional(),
+  narrative_framework: z.enum(['classic-3-act', 'investigative', 'chronological', 'thematic']).optional(),
+  progression_mode: progressionModeSchema,
+};
+
+export const extractHistoricalClaimsInput = {
+  script: z.string().trim().min(10).max(25_000),
+  supplied_sources: z.array(z.string().trim().min(2).max(500)).max(30).optional(),
+  progression_mode: progressionModeSchema,
+};
+
+export const createCharacterBibleInput = {
+  characters: z
+    .array(
+      z.object({
+        nameOrRole: z.string().trim().min(2).max(120),
+        period: z.string().trim().max(140).optional(),
+        roleContext: z.string().trim().max(300).optional(),
+        appearanceNotes: z.string().trim().max(500).optional(),
+        costumeNotes: z.string().trim().max(500).optional(),
+      })
+    )
+    .min(1)
+    .max(20),
+  period: z.string().trim().min(2).max(140),
+  style_mode: z.string().trim().max(120).optional(),
+  aspect_ratio: aspectRatioSchema.default('16:9'),
+};
+
+export const createEnvironmentBibleInput = {
+  locations: z
+    .array(
+      z.object({
+        name: z.string().trim().min(2).max(140),
+        geography: z.string().trim().max(500).optional(),
+        architecture: z.string().trim().max(600).optional(),
+        weather: z.string().trim().max(200).optional(),
+        evidenceNotes: z.string().trim().max(500).optional(),
+      })
+    )
+    .min(1)
+    .max(20),
+  period: z.string().trim().min(2).max(140),
+  region: z.string().trim().min(2).max(140),
+};
+
+export const generateShotListInput = {
+  script: z.string().trim().min(10).max(25_000),
+  target_duration_sec: z.number().int().min(10).max(7_200).optional(),
+  production_mode: productionModeSchema.optional(),
+  aspect_ratio: aspectRatioSchema.optional(),
+  period: z.string().trim().max(140).optional(),
+};
+
+export const generateStoryboardPromptsInput = {
+  script: z.string().trim().min(10).max(25_000),
+  target_duration_sec: z.number().int().min(10).max(7_200).optional(),
+  visual_style: z.string().trim().max(200).optional(),
+  production_mode: productionModeSchema.optional(),
+  aspect_ratio: aspectRatioSchema.optional(),
+  period: z.string().trim().max(140).optional(),
+};
+
+export const generateCinematicCameraPlanInput = {
+  scene_description: z.string().trim().min(5).max(3_000),
+  shot_type: z.string().trim().max(100).optional(),
+  production_mode: productionModeSchema.optional(),
+  aspect_ratio: aspectRatioSchema.optional(),
+  emotional_goal: z.string().trim().max(400).optional(),
+};
+
+export const generateAnimationInstructionsInput = {
+  scene_description: z.string().trim().min(5).max(3_000),
+  emotion: z.string().trim().max(200).optional(),
+  crowd_density: z.enum(['none', 'sparse', 'moderate', 'bustling']).default('sparse'),
+  production_mode: productionModeSchema.optional(),
+};
+
+export const generateLightingPlanInput = {
+  location: z.string().trim().min(2).max(200),
+  time_of_day: z.string().trim().max(100).optional(),
+  weather: z.string().trim().max(160).optional(),
+  mood: z.string().trim().max(160).optional(),
+  production_mode: productionModeSchema.optional(),
+};
+
+export const generateSoundscapePlanInput = {
+  environment: z.string().trim().min(2).max(200),
+  scene_actions: z.array(z.string().trim().max(180)).max(20).optional(),
+  weather: z.string().trim().max(160).optional(),
+};
+
+export const generateMusicDirectionInput = {
+  scenes: z
+    .array(
+      z.object({
+        scene_id: z.string().trim().min(2).max(40),
+        mood: z.string().trim().max(140).optional(),
+      })
+    )
+    .min(1)
+    .max(30),
+  audio_policy: z.enum(['minimal-acoustic', 'vocal-only', 'ambient-drone', 'no-music']).default('minimal-acoustic'),
+};
+
+export const generateNarrationAndDialogueInput = {
+  script: z.string().trim().min(10).max(25_000),
+  languages: z.array(z.string().trim().min(2).max(16)).max(10).optional(),
+  tone: z.string().trim().max(200).optional(),
+};
+
+export const generateEditingTimelineInput = {
+  script: z.string().trim().min(10).max(25_000).optional(),
+  scenes: z
+    .array(
+      z.object({
+        scene_id: z.string().trim().min(2).max(40),
+        scene_title: z.string().trim().max(200),
+        estimated_duration: z.number().min(1).max(3_600),
+        transition: z.string().trim().max(200).optional(),
+        shot_sequence: z
+          .array(
+            z.object({
+              shot_id: z.string().trim().min(2).max(60),
+              estimated_duration_sec: z.number().min(1).max(600),
+              shot_type: z.string().trim().max(120),
+              transition_out: z.string().trim().max(200).optional(),
+            })
+          )
+          .max(20)
+          .optional(),
+      })
+    )
+    .max(40)
+    .optional(),
+  target_duration_sec: z.number().int().min(10).max(7_200).optional(),
+  aspect_ratio: aspectRatioSchema.default('16:9'),
+  frame_rate: z.union([z.literal(24), z.literal(25), z.literal(30)]).optional(),
+};
+
+export const runDocumentaryQualityCheckInput = {
+  script: z.string().trim().max(25_000).optional(),
+  scenes: z
+    .array(
+      z.object({
+        scene_id: z.string().trim().min(2).max(40),
+        script_segment: z.string().max(3_000).optional(),
+        environment_description: z.string().max(2_000).optional(),
+        historical_evidence_refs: z.array(z.string().max(500)).max(20).optional(),
+        image_generation_prompt: z.string().max(3_000).optional(),
+        production_mode: z.string().max(60).optional(),
+      })
+    )
+    .min(1)
+    .max(40),
+  claims: z
+    .array(
+      z.object({
+        claimId: z.string().max(40).optional(),
+        statement: z.string().max(1_000),
+        classification: z.string().max(80).optional(),
+        sourceMarkerPresent: z.boolean().optional(),
+      })
+    )
+    .max(40)
+    .optional(),
+  has_character_bible: z.boolean().optional(),
+  has_environment_bible: z.boolean().optional(),
+};
+
+export const exportProductionPackageInput = {
+  script: z.string().trim().max(25_000).optional(),
+  title: z.string().trim().max(160).optional(),
+  period: z.string().trim().max(140).optional(),
+  region: z.string().trim().max(140).optional(),
+  target_duration_sec: z.number().int().min(10).max(7_200).optional(),
+  production_mode: productionModeSchema.optional(),
+  aspect_ratio: aspectRatioSchema.optional(),
+  audio_policy: z.enum(['minimal-acoustic', 'vocal-only', 'ambient-drone', 'no-music']).optional(),
+  format: z
+    .enum([
+      'complete-json',
+      'scene-json',
+      'storyboard-markdown',
+      'character-bible',
+      'environment-bible',
+      'camera-lighting-plan',
+      'audio-plan',
+      'editing-timeline',
+      'historical-report',
+      'skill-md',
+    ])
+    .default('complete-json'),
+  scene_id: z.string().trim().max(40).optional(),
+  skill_id: z.string().trim().max(100).optional(),
 };

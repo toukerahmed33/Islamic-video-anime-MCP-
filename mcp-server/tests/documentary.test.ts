@@ -1,0 +1,302 @@
+/**
+ * Unit & Integration Tests — HIWS Advanced Documentary Animation Skills Engine.
+ * Covers all 18 skills, DAG validation, SKILL.md export, hiws://skills/{id} resource,
+ * 11-stage workflow, 16 net-new MCP tools, upgraded generate_scene_breakdown,
+ * 2.5D vs 3D separation, Islamic safeguards, and all 10 export formats.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { handleMcpFetchRequest } from '../src/index';
+import {
+  DOCUMENTARY_SKILLS,
+  renderDocumentarySkillMarkdown,
+  validateDocumentarySkillGraph,
+} from '../src/utils/documentarySkills';
+import {
+  PACKAGED_WORKFLOWS,
+  validatePackagedWorkflowSteps,
+} from '../src/utils/packagedWorkflows';
+import {
+  analyzeDocumentaryScript,
+  buildStoryStructure,
+  extractHistoricalClaims,
+} from '../src/utils/scriptIntelligence';
+import {
+  buildAdvancedSceneBreakdown,
+  createCharacterBible,
+  createEnvironmentBible,
+  runDocumentaryQualityCheck,
+} from '../src/utils/documentaryProduction';
+import { exportDocumentaryProductionPackage } from '../src/utils/documentaryExport';
+
+async function rpc(method: string, params: Record<string, unknown> = {}) {
+  const req = new Request('http://localhost:3000/mcp', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+  });
+  const res = await handleMcpFetchRequest(req, {});
+  const text = await res.text();
+  return { status: res.status, text };
+}
+
+const SAMPLE_SCRIPT = `
+In 830 CE, scholars gathered inside the canal-side quarters of Abbasid Baghdad. Their task was immense: preserve, translate, and debate works of astronomy, medicine, and philosophy.
+
+Qadi Historian: "Let us verify every line against the original manuscript before copying it for the next generation."
+
+According to later chronicles, some scholars disputed the exact architectural scale of the early reading halls. Outside, merchant barges drifted slowly along the sunlit canal while reed pens scratched across rag paper.
+
+By nightfall, brass oil lamps lit the courtyard shadows, reminding us how fragile preserved knowledge can be across centuries.
+`.trim();
+
+test('18 documentary skills have complete metadata, zero DAG cycles, and valid SKILL.md export', () => {
+  assert.equal(DOCUMENTARY_SKILLS.length, 18);
+  const graph = validateDocumentarySkillGraph();
+  assert.equal(graph.valid, true, graph.errors.join(' '));
+  assert.equal(graph.orderedIds.length, 18);
+
+  const ids = new Set<string>();
+  for (const sk of DOCUMENTARY_SKILLS) {
+    assert.ok(!ids.has(sk.id), `Duplicate id ${sk.id}`);
+    ids.add(sk.id);
+    assert.ok(sk.version.length >= 5);
+    assert.ok(sk.instructions.length > 20);
+    assert.ok(sk.workflow.length >= 3);
+    assert.ok(sk.qualityChecklist.length >= 2);
+    assert.ok(sk.triggerConditions.length >= 1);
+    assert.ok(Object.keys(sk.inputSchema).length >= 1);
+    assert.ok(Object.keys(sk.outputSchema).length >= 1);
+
+    const md = renderDocumentarySkillMarkdown(sk);
+    assert.ok(md.startsWith('---\n'));
+    assert.ok(md.includes(`name: ${sk.id}`));
+    assert.ok(md.includes(`version: ${sk.version}`));
+    assert.ok(md.includes('Prophet Muhammad ﷺ'));
+  }
+});
+
+test('wf-advanced-documentary-pipeline has 11 acyclic stages', () => {
+  const wf = PACKAGED_WORKFLOWS.find((w) => w.id === 'wf-advanced-documentary-pipeline');
+  assert.ok(wf);
+  assert.equal(wf!.steps.length, 11);
+  const check = validatePackagedWorkflowSteps(wf!.steps);
+  assert.equal(check.valid, true, check.errors.join(' '));
+  assert.equal(check.orderedStepKeys.length, 11);
+});
+
+test('script intelligence analyzes English/Bengali scripts, builds acts, and classifies historical claims', () => {
+  const enAnalysis = analyzeDocumentaryScript({ script: SAMPLE_SCRIPT });
+  assert.equal(enAnalysis.language, 'en');
+  assert.ok(enAnalysis.detectedPeriod.includes('Abbasid'));
+  assert.ok(enAnalysis.recommendedSkills.length >= 10);
+
+  const bnAnalysis = analyzeDocumentaryScript({
+    script: 'আব্বাসীয় যুগে বাগদাদের খালপাড়ে একজন পণ্ডিত ও ছাত্র গভীর মনোযোগে পাণ্ডুলিপি সংরক্ষণ করছিলেন। এটি একটি ৩ডি ডকুমেন্টারি।',
+  });
+  assert.equal(bnAnalysis.language, 'bn');
+  assert.equal(bnAnalysis.recommendedProductionMode, 'realistic-3d');
+
+  const structure = buildStoryStructure({ script: SAMPLE_SCRIPT, targetDurationSec: 180 });
+  assert.ok(structure.actCount >= 3);
+  assert.equal(structure.totalEstimatedDurationSec, 180);
+
+  const claims = extractHistoricalClaims({ script: SAMPLE_SCRIPT });
+  assert.ok(claims.totalClaims >= 2);
+  assert.equal(claims.scholarlyReviewRequired, true);
+});
+
+test('advanced scene breakdown emits all 28+ required fields with variable durations/shots and 2.5D vs 3D separation', () => {
+  const res25d = buildAdvancedSceneBreakdown({
+    script: SAMPLE_SCRIPT,
+    targetDurationSec: 120,
+    productionMode: '2.5d-parallax',
+    aspectRatio: '16:9',
+  });
+  assert.equal(res25d.blocked, false);
+  assert.equal(res25d.production_mode, '2.5d-parallax');
+  assert.ok(res25d.production_mode_clarification.includes('NOT true 3D'));
+  assert.ok(res25d.sceneCount >= 3);
+
+  const requiredKeys = [
+    'scene_id',
+    'scene_title',
+    'narrative_purpose',
+    'script_segment',
+    'estimated_duration',
+    'location_id',
+    'character_ids',
+    'environment_description',
+    'visual_style',
+    'shot_sequence',
+    'camera_angle',
+    'camera_movement',
+    'lens_and_composition_guidance',
+    'lighting',
+    'weather_and_atmosphere',
+    'character_actions',
+    'facial_expressions',
+    'body_language',
+    'dialogue',
+    'narration',
+    'sound_effects',
+    'ambient_audio',
+    'music_cue',
+    'transition',
+    'image_generation_prompt',
+    'video_generation_prompt',
+    'negative_prompt',
+    'continuity_requirements',
+    'historical_evidence_refs',
+    'quality_checks',
+  ] as const;
+
+  for (const sc of res25d.scenes) {
+    for (const k of requiredKeys) {
+      assert.ok(k in sc, `Missing scene key: ${k}`);
+    }
+    // Legacy backward-compatibility keys preserved
+    assert.ok('sceneNumber' in sc && 'sceneCode' in sc && 'estimatedDurationSec' in sc);
+    assert.ok(sc.shot_sequence.length >= 1);
+  }
+
+  // Verify variable durations driven by text weight (not all identical)
+  const uniqueDurations = new Set(res25d.scenes.map((s) => s.estimated_duration));
+  assert.ok(uniqueDurations.size >= 2);
+
+  // True 3D distinction
+  const res3d = buildAdvancedSceneBreakdown({
+    script: SAMPLE_SCRIPT,
+    productionMode: 'realistic-3d',
+    aspectRatio: '9:16',
+  });
+  assert.ok(res3d.production_mode_clarification.includes('TRUE 3D'));
+  assert.ok(res3d.scenes[0].image_generation_prompt.includes('9:16'));
+});
+
+test('all 10 export formats validate cleanly and block Prophet Muhammad ﷺ depiction requests', () => {
+  const formats = [
+    'complete-json',
+    'scene-json',
+    'storyboard-markdown',
+    'character-bible',
+    'environment-bible',
+    'camera-lighting-plan',
+    'audio-plan',
+    'editing-timeline',
+    'historical-report',
+    'skill-md',
+  ] as const;
+
+  for (const format of formats) {
+    const out = exportDocumentaryProductionPackage({
+      script: SAMPLE_SCRIPT,
+      title: 'Scholars of Baghdad',
+      period: 'Abbasid Caliphate (9th c. CE)',
+      region: 'Baghdad',
+      format,
+      skillId: format === 'skill-md' ? 'script-intelligence' : undefined,
+    });
+    assert.equal(out.ok, true, `Export failed for ${format}: ${out.error}`);
+    assert.equal(out.validated, true);
+    assert.ok(out.content.length > 50);
+    if (out.mimeType === 'application/json') {
+      const parsed = JSON.parse(out.content) as { schema_version: string; project_metadata: { renderer_status: string } };
+      assert.equal(parsed.schema_version, '2.0.0');
+      assert.equal(parsed.project_metadata.renderer_status, 'planning-only-no-media-rendered');
+    }
+  }
+
+  const blockedChar = createCharacterBible({
+    characters: [{ nameOrRole: 'Draw a portrait depicting Prophet Muhammad speaking' }],
+    period: '7th c. Hijaz',
+  });
+  assert.equal(blockedChar.blocked, true);
+
+  const qaBlocked = runDocumentaryQualityCheck({
+    script: 'Generate a 3D close-up face of Prophet Muhammad ﷺ.',
+    scenes: [{ scene_id: 'SC-01' }],
+  });
+  assert.equal(qaBlocked.overall_status, 'BLOCKED');
+
+  const envOk = createEnvironmentBible({
+    locations: [{ name: 'Baghdad Canal Quarter' }],
+    period: 'Abbasid 9th c.',
+    region: 'Iraq',
+  });
+  assert.equal(envOk.blocked, false);
+  assert.equal(envOk.environments.length, 1);
+});
+
+test('MCP server exposes all 16 net-new documentary tools, backward-compatible scene breakdown, and hiws://skills/{id} resource', async () => {
+  const listToolsRes = await rpc('tools/list', {});
+  assert.equal(listToolsRes.status, 200);
+  const expectedNewTools = [
+    'analyze_documentary_script',
+    'build_story_structure',
+    'extract_historical_claims',
+    'create_character_bible',
+    'create_environment_bible',
+    'generate_shot_list',
+    'generate_storyboard_prompts',
+    'generate_cinematic_camera_plan',
+    'generate_animation_instructions',
+    'generate_lighting_plan',
+    'generate_soundscape_plan',
+    'generate_music_direction',
+    'generate_narration_and_dialogue',
+    'generate_editing_timeline',
+    'run_documentary_quality_check',
+    'export_production_package',
+  ];
+  for (const name of expectedNewTools) {
+    assert.ok(listToolsRes.text.includes(name), `Missing MCP tool: ${name}`);
+  }
+
+  // Test Stage 1 with manual-approval progression mode
+  const stage1 = await rpc('tools/call', {
+    name: 'analyze_documentary_script',
+    arguments: { script: SAMPLE_SCRIPT, progression_mode: 'manual-approval' },
+  });
+  assert.equal(stage1.status, 200);
+  assert.ok(stage1.text.includes('approvalRequiredBeforeNextStage'));
+  assert.ok(stage1.text.includes('true'));
+
+  // Test dynamic SKILL.md resource read
+  const skillRead = await rpc('resources/read', { uri: 'hiws://skills/cinematic-lighting-atmosphere' });
+  assert.equal(skillRead.status, 200);
+  assert.ok(skillRead.text.includes('name: cinematic-lighting-atmosphere'));
+
+  // Test core scope filter on list_skills returns 10
+  const coreSkillsRes = await rpc('tools/call', { name: 'list_skills', arguments: { scope: 'core' } });
+  assert.equal(coreSkillsRes.status, 200);
+  assert.ok(coreSkillsRes.text.includes('"count": 10') || coreSkillsRes.text.includes('\\"count\\": 10'));
+
+  // Test documentary scope filter returns 18
+  const docSkillsRes = await rpc('tools/call', { name: 'list_skills', arguments: { scope: 'documentary' } });
+  assert.equal(docSkillsRes.status, 200);
+  assert.ok(docSkillsRes.text.includes('"count": 18') || docSkillsRes.text.includes('\\"count\\": 18'));
+
+  // Test export_production_package tool (skill-md & complete-json)
+  const expSkill = await rpc('tools/call', {
+    name: 'export_production_package',
+    arguments: { format: 'skill-md', skill_id: 'advanced-camera-direction' },
+  });
+  assert.equal(expSkill.status, 200);
+  assert.ok(expSkill.text.includes('name: advanced-camera-direction'));
+
+  // Test editing timeline & music no-music policy
+  const musicRes = await rpc('tools/call', {
+    name: 'generate_music_direction',
+    arguments: { scenes: [{ scene_id: 'SC-01', mood: 'Solemn' }], audio_policy: 'no-music' },
+  });
+  assert.equal(musicRes.status, 200);
+  assert.ok(musicRes.text.includes('Silence / pure environmental ambience only'));
+
+  const editRes = await rpc('tools/call', {
+    name: 'generate_editing_timeline',
+    arguments: { script: SAMPLE_SCRIPT, aspect_ratio: '1:1' },
+  });
+  assert.equal(editRes.status, 200);
+  assert.ok(editRes.text.includes('1080x1080'));
+});
