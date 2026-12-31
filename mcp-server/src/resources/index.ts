@@ -133,7 +133,7 @@ export function registerAllHiwsResources(server: McpServer): void {
     }
   );
 
-  // Dynamic SKILL.md export resource template (18 documentary + 10 core skills)
+  // Dynamic SKILL.md export resource template (20 documentary + 10 core skills)
   const skillTemplate = new ResourceTemplate('hiws://skills/{id}', {
     list: async () => ({
       resources: [
@@ -156,7 +156,7 @@ export function registerAllHiwsResources(server: McpServer): void {
     skillTemplate,
     {
       title: 'Exportable SKILL.md Template',
-      description: 'Retrieve any of the 28 packaged HIWS skills in exportable SKILL.md format with YAML frontmatter.',
+      description: 'Retrieve any of the 30 packaged HIWS skills in exportable SKILL.md format with YAML frontmatter.',
       mimeType: 'text/markdown',
     },
     async (uri, variables) => {

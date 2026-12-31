@@ -50,11 +50,11 @@ According to later chronicles, some scholars disputed the exact architectural sc
 By nightfall, brass oil lamps lit the courtyard shadows, reminding us how fragile preserved knowledge can be across centuries.
 `.trim();
 
-test('18 documentary skills have complete metadata, zero DAG cycles, and valid SKILL.md export', () => {
-  assert.equal(DOCUMENTARY_SKILLS.length, 18);
+test('20 documentary skills have complete metadata, zero DAG cycles, and valid SKILL.md export', () => {
+  assert.equal(DOCUMENTARY_SKILLS.length, 20);
   const graph = validateDocumentarySkillGraph();
   assert.equal(graph.valid, true, graph.errors.join(' '));
-  assert.equal(graph.orderedIds.length, 18);
+  assert.equal(graph.orderedIds.length, 20);
 
   const ids = new Set<string>();
   for (const sk of DOCUMENTARY_SKILLS) {
@@ -272,10 +272,33 @@ test('MCP server exposes all 16 net-new documentary tools, backward-compatible s
   assert.equal(coreSkillsRes.status, 200);
   assert.ok(coreSkillsRes.text.includes('"count": 10') || coreSkillsRes.text.includes('\\"count\\": 10'));
 
-  // Test documentary scope filter returns 18
+  // Test documentary scope filter returns 20
   const docSkillsRes = await rpc('tools/call', { name: 'list_skills', arguments: { scope: 'documentary' } });
   assert.equal(docSkillsRes.status, 200);
-  assert.ok(docSkillsRes.text.includes('"count": 18') || docSkillsRes.text.includes('\\"count\\": 18'));
+  assert.ok(docSkillsRes.text.includes('"count": 20') || docSkillsRes.text.includes('\\"count\\": 20'));
+
+  // Test MOVIELOOK Vocabulary SKILL.md resource and rules
+  const mlSkillRead = await rpc('resources/read', { uri: 'hiws://skills/movielook-vocabulary' });
+  assert.equal(mlSkillRead.status, 200);
+  assert.ok(mlSkillRead.text.includes('name: movielook-vocabulary'));
+  assert.ok(mlSkillRead.text.includes('midday -> sunset -> dusk -> night'));
+  assert.ok(mlSkillRead.text.includes('brass oil-lamp glow'));
+
+  // Test Bengali Voice & Pronunciation Direction SKILL.md resource and narration output
+  const bnSkillRead = await rpc('resources/read', { uri: 'hiws://skills/bengali-voice-and-pronunciation-direction' });
+  assert.equal(bnSkillRead.status, 200);
+  assert.ok(bnSkillRead.text.includes('name: bengali-voice-and-pronunciation-direction'));
+
+  const bnNarration = await rpc('tools/call', {
+    name: 'generate_narration_and_dialogue',
+    arguments: {
+      script: 'আব্বাসীয় যুগে বাগদাদের বাইতুল হিকমায় আল-খাওয়ারিজমি ও অন্যান্য পণ্ডিতরা হাদীস ও বিজ্ঞানের পাণ্ডুলিপি সংরক্ষণ করেছিলেন।',
+    },
+  });
+  assert.equal(bnNarration.status, 200);
+  assert.ok(bnNarration.text.includes('bengali_voice_direction'));
+  assert.ok(bnNarration.text.includes('আব্-বা-সী-য়ো'));
+  assert.ok(bnNarration.text.includes('আল্-খা-ওয়া-রিজ-মী'));
 
   // Test export_production_package tool (skill-md & complete-json)
   const expSkill = await rpc('tools/call', {

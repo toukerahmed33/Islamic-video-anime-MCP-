@@ -754,6 +754,22 @@ export function buildMusicDirection(input: {
   };
 }
 
+const BENGALI_PRONUNCIATION_GLOSSARY: Array<{ pattern: RegExp; term: string; spokenGuide: string; note: string }> = [
+  { pattern: /মুহাম্মদ|muhammad|ﷺ/i, term: 'মুহাম্মদ ﷺ', spokenGuide: 'মু-হাম-মাদ সাল-লাল-লা-হু আ-লাই-হি ওয়া সাল-লাম', note: 'সম্মানসূচক দরূদ শান্ত ও ধীর লয়ে পূর্ণভাবে উচ্চারণ করুন।' },
+  { pattern: /আব্বাসীয়|abbasid/i, term: 'আব্বাসীয়', spokenGuide: 'আব্-বা-সী-য়ো', note: 'দ্বিতীয় বর্ণে সামান্য জোর দিন।' },
+  { pattern: /উমাইয়া|umayyad/i, term: 'উমাইয়া', spokenGuide: 'উ-মাই-য়া', note: 'স্বাভাবিক প্রমিত গতিতে উচ্চারণ করুন।' },
+  { pattern: /উসমানীয়|অটোমান|ottoman/i, term: 'উসমানীয়', spokenGuide: 'উস-মা-নী-য়ো', note: 'প্রথম সিলেবল স্পষ্ট রাখুন।' },
+  { pattern: /বাগদাদ|baghdad/i, term: 'বাগদাদ', spokenGuide: 'বাগ-দাদ', note: 'শেষের দ নরমভাবে শেষ করুন।' },
+  { pattern: /কর্ডোবা|cordoba/i, term: 'কর্ডোবা', spokenGuide: 'কর্-ডো-বা', note: '‘র’-এ হালকা টান দিন।' },
+  { pattern: /দামেস্ক|damascus/i, term: 'দামেস্ক', spokenGuide: 'দা-মেস্-ক', note: 'স্পষ্ট যুক্তাক্ষর বজায় রাখুন।' },
+  { pattern: /বাইতুল হিকমা|house of wisdom|bayt al-hikma/i, term: 'বাইতুল হিকমা', spokenGuide: 'বাই-তুল হিক্-মা', note: 'হিকমা শব্দের ‘হ’ নরমভাবে কণ্ঠ থেকে বলুন।' },
+  { pattern: /খাওয়ারিজমি|khwarizmi/i, term: 'আল-খাওয়ারিজমি', spokenGuide: 'আল্-খা-ওয়া-রিজ-মী', note: 'চারটি স্পষ্ট সিলেবলে ধীরে বলুন।' },
+  { pattern: /ইয়াস|iyas/i, term: 'ইয়াস ইবনু মুআবিয়া', spokenGuide: 'ই-য়াস ইব-নু মু-আ-বি-য়া', note: '‘মুআবিয়া’ নামের মাঝে আবেগপূর্ণ স্পষ্টতা রাখুন।' },
+  { pattern: /সাহাবী|sahaba/i, term: 'সাহাবী (রা.)', spokenGuide: 'সা-হা-বী রা-দি-য়াল-লা-হু আন্-হু', note: 'সংক্ষেপ (রা.) লিখলেও ভয়েসওভারে পূর্ণ উচ্চারণ রাখুন।' },
+  { pattern: /হাদীস|hadith/i, term: 'হাদীস', spokenGuide: 'হা-দীস', note: 'দীর্ঘ ‘ঈ’ ধ্বনিতে হালকা জোর দিন।' },
+  { pattern: /কুরআন|quran|qur'an/i, term: 'কুরআন', spokenGuide: 'কুর-আন', note: 'সংক্ষিপ্ত বিরতির পরে গম্ভীর ও শ্রদ্ধাপূর্ণ স্বরে বলুন।' },
+];
+
 export function buildNarrationAndDialogue(input: {
   script: string;
   languages?: string[];
@@ -766,6 +782,15 @@ export function buildNarrationAndDialogue(input: {
   const analysis = analyzeDocumentaryScript({ script: clean });
   const languages = input.languages && input.languages.length > 0 ? input.languages : [analysis.language === 'bn' ? 'bn' : 'en', 'en'];
   const uniqueLangs = Array.from(new Set(languages.map((l) => l.toLowerCase())));
+  const includesBengali = analysis.language === 'bn' || analysis.language === 'mixed' || uniqueLangs.includes('bn');
+
+  const matchedGlossary = includesBengali
+    ? BENGALI_PRONUNCIATION_GLOSSARY.filter((entry) => entry.pattern.test(clean)).map(({ term, spokenGuide, note }) => ({
+        term,
+        spokenGuide,
+        note,
+      }))
+    : [];
 
   return {
     blocked: false,
@@ -791,6 +816,27 @@ export function buildNarrationAndDialogue(input: {
       reading_speed_cps: '17–20 characters/sec',
       format_targets: ['SRT', 'VTT', 'Burned-in kinetic captions (for 9:16 mobile)'],
     },
+    ...(includesBengali
+      ? {
+          bengali_voice_direction: {
+            skill_id: 'bengali-voice-and-pronunciation-direction',
+            recommended_pace_wpm: analysis.estimatedReadingDurationSec <= 150 ? '125–135 WPM (9:16 শর্টস)' : '110–120 WPM (ডকুমেন্টারি)',
+            pause_rules: [
+              'দাঁড়ি (।) শেষে ০.৫–০.৭ সেকেন্ড স্বাভাবিক শ্বাসবিরতি দিন।',
+              'কমা (,) ও ড্যাশ (—) এর পর ০.২৫–০.৩৫ সেকেন্ড সংক্ষিপ্ত পজ রাখুন।',
+              'প্রশ্নবোধক বাক্য (?) এবং মূল তথ্যের আগে ০.৬ সেকেন্ড নীরবতা রাখুন।',
+              'সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম বা রাদিয়াল্লাহু আনহু সংক্ষেপে (ﷺ / রা.) লিখলেও ভয়েসওভারে পূর্ণ উচ্চারণ রাখুন।',
+            ],
+            pronunciation_glossary: matchedGlossary,
+            tts_delivery_tips: [
+              'ElevenLabs (Multilingual) বা Gemini TTS-এ পেস্ট করার আগে বড় বাক্য ছোট করে দাড়ি/কমা পরিষ্কার করুন।',
+              'ন্যারেটর ও চরিত্রের সংলাপ আলাদা আলাদা অডিও ক্লিপ হিসেবে জেনারেট করুন।',
+              'CapCut Android-এ ভয়েসের ভলিউম ০ থেকে -৩ dB এবং ব্যাকগ্রাউন্ড অ্যাম্বিয়েন্ট -২৪ থেকে -২৮ dB-তে রাখুন।',
+            ],
+            honest_scope_notice: 'খরচহীন বাংলা ভয়েস ডিরেকশন ও উচ্চারণ নির্দেশনা মাত্র — কোনো .mp3 অডিও ফাইল সরাসরি রেন্ডার করা হয় না।',
+          },
+        }
+      : {}),
     warnings: sg.warnings,
   };
 }

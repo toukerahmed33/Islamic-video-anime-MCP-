@@ -175,7 +175,7 @@ export const AUTO_SKILL_ROUTER_TOOL_CATALOG: McpToolCatalogEntry[] = [
   {
     name: 'list_skills',
     category: 'Auto Skill Router',
-    description: 'List all 28 packaged HIWS skills (10 core + 18 documentary) with categories, tags, status, scope, and dependencies.',
+    description: 'List all 30 packaged HIWS skills (10 core + 20 documentary) with categories, tags, status, scope, and dependencies.',
     classification: 'Built-in reference',
   },
   {
@@ -255,7 +255,7 @@ export const MCP_RESOURCE_CATALOG: McpResourceCatalogEntry[] = [
   { uri: 'hiws://periods', name: 'Packaged Periods (Legacy)', category: 'Legacy Compatibility', description: 'Legacy alias for hiws://history/periods.', classification: 'Legacy alias' },
   { uri: 'hiws://guidelines/historical-integrity', name: 'Integrity Guidelines (Legacy)', category: 'Legacy Compatibility', description: 'Legacy alias for hiws://quality/historical-rules.', classification: 'Legacy alias' },
   { uri: 'hiws://cities/{slug}', name: 'City Profile Template', category: 'Template', description: 'Dynamic template resource returning a period city profile by slug.', classification: 'Dynamic template' },
-  { uri: 'hiws://skills/{id}', name: 'Exportable SKILL.md Template', category: 'Template', description: 'Dynamic template resource returning any of the 28 packaged skills as SKILL.md.', classification: 'Dynamic template' },
+  { uri: 'hiws://skills/{id}', name: 'Exportable SKILL.md Template', category: 'Template', description: 'Dynamic template resource returning any of the 30 packaged skills as SKILL.md.', classification: 'Dynamic template' },
 ];
 
 export const MCP_PROMPT_CATALOG: McpPromptCatalogEntry[] = [

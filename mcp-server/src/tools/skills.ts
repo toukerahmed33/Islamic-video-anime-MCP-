@@ -31,7 +31,7 @@ export function registerSkillTools(server: McpServer): void {
     'list_skills',
     {
       description:
-        'List all 28 built-in packaged HIWS skills (10 core studio skills + 18 Advanced Documentary Animation skills) with categories, tags, status, scope, and prerequisite dependencies.',
+        'List all 30 built-in packaged HIWS skills (10 core studio skills + 20 Advanced Documentary Animation skills including Bengali Voice & Pronunciation Direction and MOVIELOOK Vocabulary) with categories, tags, status, scope, and prerequisite dependencies.',
       inputSchema: listSkillsInput,
     },
     async ({ category_id, status, scope, query }) => {
