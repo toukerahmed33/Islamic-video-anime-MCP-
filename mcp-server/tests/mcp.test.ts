@@ -433,7 +433,9 @@ test('Auto Skill Router tools list 10 skills, route English/Bengali prompts in D
   assert.ok(listRes.text.includes('documentary-quality-control'));
   assert.ok(listRes.text.includes('bengali-voice-and-pronunciation-direction'));
   assert.ok(listRes.text.includes('movielook-vocabulary'));
-  assert.ok(listRes.text.includes('30'));
+  assert.ok(listRes.text.includes('movielook-ocean'));
+  assert.ok(listRes.text.includes('movielook-sound'));
+  assert.ok(listRes.text.includes('"count": 50') || listRes.text.includes('\\"count\\": 50'));
 
   const routeBn = await rpc('tools/call', {
     name: 'select_skills_for_script',

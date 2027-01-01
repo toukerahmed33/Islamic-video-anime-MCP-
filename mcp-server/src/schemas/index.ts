@@ -192,7 +192,7 @@ export const exportWorkflowResultInput = {
 export const listSkillsInput = {
   category_id: z.string().trim().max(80).optional().describe('Optional skill category filter'),
   status: z.enum(['all', 'active', 'disabled']).default('all'),
-  scope: z.enum(['all', 'core', 'documentary']).default('all').describe('Filter between 10 core studio skills, 20 documentary skills, or all 30'),
+  scope: z.enum(['all', 'core', 'documentary', 'movielook']).default('all').describe('Filter between 10 core, 19 documentary, 21 MovieLook, or all 50 skills'),
   query: z.string().trim().max(120).optional().describe('Optional keyword search'),
 };
 

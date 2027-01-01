@@ -175,7 +175,7 @@ export const AUTO_SKILL_ROUTER_TOOL_CATALOG: McpToolCatalogEntry[] = [
   {
     name: 'list_skills',
     category: 'Auto Skill Router',
-    description: 'List all 30 packaged HIWS skills (10 core + 20 documentary) with categories, tags, status, scope, and dependencies.',
+    description: 'List all 50 packaged HIWS skills (10 core + 19 documentary + 21 MovieLook) with categories, tags, status, scope, and dependencies.',
     classification: 'Built-in reference',
   },
   {
@@ -254,8 +254,9 @@ export const MCP_RESOURCE_CATALOG: McpResourceCatalogEntry[] = [
   { uri: 'hiws://quality/islamic-visual-safeguards', name: 'Islamic Visual Safeguards', category: 'Quality & Safeguards', description: 'Strict safeguards including Prophet Muhammad ﷺ protections.', classification: 'Policy charter' },
   { uri: 'hiws://periods', name: 'Packaged Periods (Legacy)', category: 'Legacy Compatibility', description: 'Legacy alias for hiws://history/periods.', classification: 'Legacy alias' },
   { uri: 'hiws://guidelines/historical-integrity', name: 'Integrity Guidelines (Legacy)', category: 'Legacy Compatibility', description: 'Legacy alias for hiws://quality/historical-rules.', classification: 'Legacy alias' },
+  { uri: 'hiws://movielook/plan', name: 'MovieLook Plan & 4 Prompts', category: 'Production Templates', description: 'Workflow plan, 20-skill overview, and 4 copy-ready prompts (Build, Smooth, Look, Bangla Reel Script).', classification: 'Example template' },
   { uri: 'hiws://cities/{slug}', name: 'City Profile Template', category: 'Template', description: 'Dynamic template resource returning a period city profile by slug.', classification: 'Dynamic template' },
-  { uri: 'hiws://skills/{id}', name: 'Exportable SKILL.md Template', category: 'Template', description: 'Dynamic template resource returning any of the 30 packaged skills as SKILL.md.', classification: 'Dynamic template' },
+  { uri: 'hiws://skills/{id}', name: 'Exportable SKILL.md Template', category: 'Template', description: 'Dynamic template resource returning any of the 50 packaged skills (10 core + 19 documentary + 21 MovieLook) as SKILL.md.', classification: 'Dynamic template' },
 ];
 
 export const MCP_PROMPT_CATALOG: McpPromptCatalogEntry[] = [

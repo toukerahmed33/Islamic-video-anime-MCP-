@@ -14,6 +14,7 @@ import {
   selectSkillsForScriptInput,
 } from '../schemas/index';
 import { DOCUMENTARY_SKILLS } from '../utils/documentarySkills';
+import { MOVIELOOK_SKILLS } from '../utils/movielookSkills';
 import { PACKAGED_SKILLS, selectSkillsForScript } from '../utils/packagedSkills';
 import { PACKAGED_WORKFLOWS } from '../utils/packagedWorkflows';
 import {
@@ -26,12 +27,12 @@ import {
 } from '../utils/safeguards';
 
 export function registerSkillTools(server: McpServer): void {
-  // 1. list_skills (unified 28 skills: 10 core + 18 documentary)
+  // 1. list_skills (unified 50 skills: 10 core + 19 documentary + 21 MovieLook)
   server.registerTool(
     'list_skills',
     {
       description:
-        'List all 30 built-in packaged HIWS skills (10 core studio skills + 20 Advanced Documentary Animation skills including Bengali Voice & Pronunciation Direction and MOVIELOOK Vocabulary) with categories, tags, status, scope, and prerequisite dependencies.',
+        'List all 50 built-in packaged HIWS skills (10 core studio skills + 19 Advanced Documentary Animation skills + 21 MovieLook Vocabulary skills) with categories, tags, status, scope, and prerequisite dependencies.',
       inputSchema: listSkillsInput,
     },
     async ({ category_id, status, scope, query }) => {
@@ -62,8 +63,26 @@ export function registerSkillTools(server: McpServer): void {
         description: s.description,
       }));
 
+      const movielookList = MOVIELOOK_SKILLS.map((s) => ({
+        id: s.id,
+        name: s.name,
+        categoryId: s.group,
+        scope: 'movielook' as const,
+        version: s.version,
+        status: 'active' as const,
+        tags: s.tags,
+        dependencies: s.dependencies,
+        description: s.description,
+      }));
+
       const combined =
-        scope === 'core' ? coreList : scope === 'documentary' ? docList : [...coreList, ...docList];
+        scope === 'core'
+          ? coreList
+          : scope === 'documentary'
+            ? docList
+            : scope === 'movielook'
+              ? movielookList
+              : [...coreList, ...docList, ...movielookList];
 
       const matches = combined.filter((s) => {
         if (status !== 'all' && s.status !== status) return false;
@@ -84,6 +103,7 @@ export function registerSkillTools(server: McpServer): void {
         storageBoundary: STORAGE_BOUNDARY_NOTICE,
         coreCount: coreList.length,
         documentaryCount: docList.length,
+        movielookCount: movielookList.length,
         count: matches.length,
         skills: matches,
       });

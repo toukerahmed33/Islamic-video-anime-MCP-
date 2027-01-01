@@ -18,6 +18,12 @@ import {
   findDocumentarySkill,
   renderDocumentarySkillMarkdown,
 } from '../utils/documentarySkills';
+import {
+  MOVIELOOK_PLAN_AND_PROMPTS_MD,
+  MOVIELOOK_SKILLS,
+  findMovielookSkill,
+  renderMovielookSkillMarkdown,
+} from '../utils/movielookSkills';
 import { PACKAGED_SKILLS } from '../utils/packagedSkills';
 
 function jsonResource(uriHref: string, payload: unknown) {
@@ -93,6 +99,10 @@ export function registerAllHiwsResources(server: McpServer): void {
     mdResource(uri.href, PACKAGED_ISLAMIC_VISUAL_SAFEGUARDS)
   );
 
+  server.registerResource('movielook-plan', 'hiws://movielook/plan', { title: 'MovieLook Plan & 4 Prompts', description: 'MovieLook workflow plan, 20-skill overview, and 4 copy-ready prompts (Build, Smooth, Look, Bangla Reel Script).', mimeType: 'text/markdown' }, async (uri) =>
+    mdResource(uri.href, MOVIELOOK_PLAN_AND_PROMPTS_MD)
+  );
+
   // Backward-compatible legacy resource URIs
   server.registerResource('legacy-periods', 'hiws://periods', { title: 'Packaged Periods (Legacy URI)', description: 'Alias for hiws://history/periods.', mimeType: 'application/json' }, async (uri) =>
     jsonResource(uri.href, { classification: 'Built-in reference', periods: PACKAGED_PERIODS })
@@ -133,13 +143,18 @@ export function registerAllHiwsResources(server: McpServer): void {
     }
   );
 
-  // Dynamic SKILL.md export resource template (20 documentary + 10 core skills)
+  // Dynamic SKILL.md export resource template (19 documentary + 21 MovieLook + 10 core skills = 50 total)
   const skillTemplate = new ResourceTemplate('hiws://skills/{id}', {
     list: async () => ({
       resources: [
         ...DOCUMENTARY_SKILLS.map((s) => ({
           uri: `hiws://skills/${s.id}`,
           name: `${s.name} (Documentary SKILL.md)`,
+          mimeType: 'text/markdown',
+        })),
+        ...MOVIELOOK_SKILLS.map((s) => ({
+          uri: `hiws://skills/${s.id}`,
+          name: `${s.name} (MovieLook Vocabulary SKILL.md)`,
           mimeType: 'text/markdown',
         })),
         ...PACKAGED_SKILLS.map((s) => ({
@@ -156,7 +171,7 @@ export function registerAllHiwsResources(server: McpServer): void {
     skillTemplate,
     {
       title: 'Exportable SKILL.md Template',
-      description: 'Retrieve any of the 30 packaged HIWS skills in exportable SKILL.md format with YAML frontmatter.',
+      description: 'Retrieve any of the 50 packaged HIWS skills (10 core + 19 documentary + 21 MovieLook) in exportable SKILL.md format with YAML frontmatter.',
       mimeType: 'text/markdown',
     },
     async (uri, variables) => {
@@ -164,6 +179,10 @@ export function registerAllHiwsResources(server: McpServer): void {
       const docSkill = findDocumentarySkill(id);
       if (docSkill) {
         return mdResource(uri.href, renderDocumentarySkillMarkdown(docSkill));
+      }
+      const movielookSkill = findMovielookSkill(id);
+      if (movielookSkill) {
+        return mdResource(uri.href, renderMovielookSkillMarkdown(movielookSkill));
       }
       const coreSkill = PACKAGED_SKILLS.find((s) => s.id.toLowerCase() === id);
       if (coreSkill) {
@@ -214,6 +233,7 @@ export function registerAllHiwsResources(server: McpServer): void {
       return jsonResource(uri.href, {
         error: `Unknown skill ID "${id}".`,
         availableDocumentarySkills: DOCUMENTARY_SKILLS.map((s) => s.id),
+        availableMovielookSkills: MOVIELOOK_SKILLS.map((s) => s.id),
         availableCoreSkills: PACKAGED_SKILLS.map((s) => s.id),
       });
     }

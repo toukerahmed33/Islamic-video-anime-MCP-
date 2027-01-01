@@ -13,6 +13,10 @@ import {
   validateDocumentarySkillGraph,
 } from '../src/utils/documentarySkills';
 import {
+  MOVIELOOK_SKILLS,
+  renderMovielookSkillMarkdown,
+} from '../src/utils/movielookSkills';
+import {
   PACKAGED_WORKFLOWS,
   validatePackagedWorkflowSteps,
 } from '../src/utils/packagedWorkflows';
@@ -50,11 +54,11 @@ According to later chronicles, some scholars disputed the exact architectural sc
 By nightfall, brass oil lamps lit the courtyard shadows, reminding us how fragile preserved knowledge can be across centuries.
 `.trim();
 
-test('20 documentary skills have complete metadata, zero DAG cycles, and valid SKILL.md export', () => {
-  assert.equal(DOCUMENTARY_SKILLS.length, 20);
+test('19 documentary skills have complete metadata, zero DAG cycles, and valid SKILL.md export', () => {
+  assert.equal(DOCUMENTARY_SKILLS.length, 19);
   const graph = validateDocumentarySkillGraph();
   assert.equal(graph.valid, true, graph.errors.join(' '));
-  assert.equal(graph.orderedIds.length, 20);
+  assert.equal(graph.orderedIds.length, 19);
 
   const ids = new Set<string>();
   for (const sk of DOCUMENTARY_SKILLS) {
@@ -272,17 +276,60 @@ test('MCP server exposes all 16 net-new documentary tools, backward-compatible s
   assert.equal(coreSkillsRes.status, 200);
   assert.ok(coreSkillsRes.text.includes('"count": 10') || coreSkillsRes.text.includes('\\"count\\": 10'));
 
-  // Test documentary scope filter returns 20
+  // Test documentary scope filter returns 19
   const docSkillsRes = await rpc('tools/call', { name: 'list_skills', arguments: { scope: 'documentary' } });
   assert.equal(docSkillsRes.status, 200);
-  assert.ok(docSkillsRes.text.includes('"count": 20') || docSkillsRes.text.includes('\\"count\\": 20'));
+  assert.ok(docSkillsRes.text.includes('"count": 19') || docSkillsRes.text.includes('\\"count\\": 19'));
 
-  // Test MOVIELOOK Vocabulary SKILL.md resource and rules
+  // Test movielook scope filter returns 21
+  const mlSkillsRes = await rpc('tools/call', { name: 'list_skills', arguments: { scope: 'movielook' } });
+  assert.equal(mlSkillsRes.status, 200);
+  assert.ok(mlSkillsRes.text.includes('"count": 21') || mlSkillsRes.text.includes('\\"count\\": 21'));
+  assert.ok(mlSkillsRes.text.includes('movielook-ocean'));
+  assert.ok(mlSkillsRes.text.includes('movielook-sound'));
+
+  // Test MOVIELOOK Vocabulary SKILL.md resources and plan resource
   const mlSkillRead = await rpc('resources/read', { uri: 'hiws://skills/movielook-vocabulary' });
   assert.equal(mlSkillRead.status, 200);
   assert.ok(mlSkillRead.text.includes('name: movielook-vocabulary'));
   assert.ok(mlSkillRead.text.includes('midday -> sunset -> dusk -> night'));
-  assert.ok(mlSkillRead.text.includes('brass oil-lamp glow'));
+  assert.ok(mlSkillRead.text.includes('oil-lamp glow'));
+
+  const mlOceanRead = await rpc('resources/read', { uri: 'hiws://skills/movielook-ocean' });
+  assert.equal(mlOceanRead.status, 200);
+  assert.ok(mlOceanRead.text.includes('name: movielook-ocean'));
+  assert.ok(mlOceanRead.text.includes('foam mask'));
+
+  const mlCityNightRead = await rpc('resources/read', { uri: 'hiws://skills/movielook-city-night' });
+  assert.equal(mlCityNightRead.status, 200);
+  assert.ok(mlCityNightRead.text.includes('oil-lamp'));
+
+  const mlPlanRead = await rpc('resources/read', { uri: 'hiws://movielook/plan' });
+  assert.equal(mlPlanRead.status, 200);
+  assert.ok(mlPlanRead.text.includes('Prompt 1: Build'));
+  assert.ok(mlPlanRead.text.includes('Prompt 4: Reel script'));
+
+  // Verify every MovieLook skill has exactly 10 numbered terms & valid SKILL.md frontmatter
+  assert.equal(MOVIELOOK_SKILLS.length, 21);
+  const mlIds = new Set<string>();
+  for (const sk of MOVIELOOK_SKILLS) {
+    assert.ok(!mlIds.has(sk.id), `Duplicate MovieLook id ${sk.id}`);
+    mlIds.add(sk.id);
+    assert.equal(sk.terms.length, 10, `${sk.id} must have exactly 10 terms`);
+    sk.terms.forEach((t, idx) => assert.equal(t.number, idx + 1));
+    const md = renderMovielookSkillMarkdown(sk);
+    assert.ok(md.startsWith('---\n'));
+    assert.ok(md.includes(`name: ${sk.id}`));
+    assert.ok(md.includes('## Terms'));
+  }
+
+  // Test MovieLook skill-md export via export_production_package
+  const mlExp = await rpc('tools/call', {
+    name: 'export_production_package',
+    arguments: { format: 'skill-md', skill_id: 'movielook-ocean' },
+  });
+  assert.equal(mlExp.status, 200);
+  assert.ok(mlExp.text.includes('name: movielook-ocean'));
 
   // Test Bengali Voice & Pronunciation Direction SKILL.md resource and narration output
   const bnSkillRead = await rpc('resources/read', { uri: 'hiws://skills/bengali-voice-and-pronunciation-direction' });

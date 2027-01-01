@@ -12,6 +12,11 @@ import {
   renderDocumentarySkillMarkdown,
 } from './documentarySkills';
 import {
+  MOVIELOOK_SKILLS,
+  findMovielookSkill,
+  renderMovielookSkillMarkdown,
+} from './movielookSkills';
+import {
   DOCUMENTARY_SCHEMA_VERSION,
   buildAdvancedSceneBreakdown,
   buildAnimationInstructions,
@@ -80,28 +85,39 @@ export function exportDocumentaryProductionPackage(input: {
   validated: boolean;
   content: string;
 } {
-  // Fast path: export single SKILL.md or bundle of all 18 documentary SKILL.md files
+  // Fast path: export single SKILL.md (documentary or MovieLook) or bundle of documentary SKILL.md files
   if (input.format === 'skill-md') {
     if (input.skillId) {
       const skill = findDocumentarySkill(input.skillId);
-      if (!skill) {
+      if (skill) {
         return {
-          ok: false,
-          error: `Unknown documentary skillId "${sanitizeText(input.skillId, 80)}". Available: ${DOCUMENTARY_SKILLS.map((s) => s.id).join(', ')}.`,
+          ok: true,
           format: input.format,
           mimeType: 'text/markdown',
           schema_version: DOCUMENTARY_SCHEMA_VERSION,
-          validated: false,
-          content: '',
+          validated: true,
+          content: renderDocumentarySkillMarkdown(skill),
+        };
+      }
+      const mlSkill = findMovielookSkill(input.skillId);
+      if (mlSkill) {
+        return {
+          ok: true,
+          format: input.format,
+          mimeType: 'text/markdown',
+          schema_version: DOCUMENTARY_SCHEMA_VERSION,
+          validated: true,
+          content: renderMovielookSkillMarkdown(mlSkill),
         };
       }
       return {
-        ok: true,
+        ok: false,
+        error: `Unknown skillId "${sanitizeText(input.skillId, 80)}". Available documentary: ${DOCUMENTARY_SKILLS.map((s) => s.id).join(', ')}. Available MovieLook: ${MOVIELOOK_SKILLS.map((s) => s.id).join(', ')}.`,
         format: input.format,
         mimeType: 'text/markdown',
         schema_version: DOCUMENTARY_SCHEMA_VERSION,
-        validated: true,
-        content: renderDocumentarySkillMarkdown(skill),
+        validated: false,
+        content: '',
       };
     }
     const combinedMd = DOCUMENTARY_SKILLS.map((s) => renderDocumentarySkillMarkdown(s)).join('\n---\n\n');

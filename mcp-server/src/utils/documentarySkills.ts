@@ -1,5 +1,5 @@
 /**
- * HIWS Advanced Documentary Animation Skills Registry (20 Skills).
+ * HIWS Advanced Documentary Animation Skills Registry (19 Skills).
  *
  * Pure, runtime-agnostic module (zero `node:*` imports) compatible with
  * Cloudflare Workers, Express, and stdio MCP transports.
@@ -577,59 +577,6 @@ export const DOCUMENTARY_SKILLS: DocumentarySkillDefinition[] = [
     tags: ['lighting', 'atmosphere', 'volumetric', 'color'],
     routingKeywords: ['light', 'lighting', 'shadow', 'atmosphere', 'fog', 'weather', 'আলো', 'লাইটিং', 'আবহাওয়া'],
   },
-  {
-    id: 'movielook-vocabulary',
-    name: 'MOVIELOOK Vocabulary',
-    group: 'Cinematic Production',
-    version: '1.0.0',
-    description:
-      'Turn any plain build into a cinematic movie scene using exactly 10 technical vocabulary terms, in the "Plain Build. Movie Scene. +10 words" reel format. Use when user gives any scene and wants a build prompt, video prompt, or reel script.',
-    instructions:
-      'Rule: Never say "make it realistic". Name the exact technique. 1 word = 1 visible transformation. Exactly 10 words. Scene Swap: Water = water shader + sea spray, Desert = sand shader + heat haze + dust, Snow = snow shader + snowfall, City night = wetness maps + neon + rain (for pre-modern Islamic historical scenes, swap neon glow to brass oil-lamp glow / lantern glow to avoid anachronisms), Interior = god rays + dust motes, Space = rim lighting + lens flare. Hard rules: Every term must be visible. No vague words like realistic, beautiful, detailed, 4K. Time arc is mandatory: midday -> sunset -> dusk -> night.',
-    workflow: [
-      '1. Geometry break: noise displacement / erosion / fractured geometry',
-      '2. Detail modeling: procedural modeling / kitbashing',
-      '3. Environment scatter: instanced foliage / procedural scattering',
-      '4. Material: PBR materials / weathered textures / wetness maps',
-      '5. Shadow + time: shadow mapping / golden hour / global illumination',
-      '6. Surface shader: water shader / snow shader / sand shader / caustics',
-      '7. Volumetric: volumetric light / volumetric fog / god rays',
-      '8. Emissive: emissive lighting / window glow / neon glow (or brass oil-lamp glow for historical Islamic scenes)',
-      '9. Particles: particle systems / dust motes / embers / rain / fireflies',
-      '10. Post: bloom and color grading / depth of field / film grain (time arc mandatory: midday -> sunset -> dusk -> night)',
-    ],
-    inputSchema: {
-      scene: 'string (required — any plain build or historical setting to transform)',
-      scene_type: 'enum (optional): water | desert | snow | city-night | interior | space | historical-islamic',
-      cta_keyword: 'string (optional — ALL CAPS comment keyword for reel CTA)',
-    },
-    outputSchema: {
-      partA_tenWords: 'Array 1/10 to 10/10 with narration: "[Term]. [Before] turns into [after]." (max 9 words)',
-      partB_masterBuildPrompt: 'string (Master build prompt for Claude Code / Three.js)',
-      partC_aiVideoPrompt: 'string (AI video prompt for Veo / Kling / Runway, locked camera, no cut)',
-      partD_reelScript: 'string (35–45s reel script: 0–3s split-screen hook, 10 steps x 3s, payoff split-screen, CTA comment keyword in ALL CAPS)',
-    },
-    triggerConditions: [
-      'User gives any scene and wants a "Plain Build. Movie Scene. +10 words" reel format.',
-      'User asks for a Three.js / Claude Code build prompt, Veo / Kling / Runway locked-camera video prompt, or 35–45s reel script.',
-    ],
-    dependencies: ['cinematic-scene-composition', 'cinematic-lighting-atmosphere'],
-    qualityChecklist: [
-      'Exactly 10 visible technical vocabulary terms in the Golden Order (1/10 to 10/10).',
-      'Zero vague words: realistic, beautiful, detailed, 4K.',
-      'Each narration follows "[Term]. [Before] turns into [after]." in max 9 words.',
-      'Time arc included and mandatory: midday -> sunset -> dusk -> night.',
-      'Output always contains all 4 parts (A, B, C, D) with locked camera and no cut in Part C.',
-      'For pre-modern Islamic historical scenes, replace neon glow with brass oil-lamp glow / lantern glow.',
-    ],
-    exampleUsage: {
-      inputSummary: 'Abbasid Baghdad plain courtyard library transformed with oil-lamp glow instead of neon.',
-      expectedOutputSummary: 'Part A (1/10–10/10 exact technical terms + <=9-word narrations), Part B (Three.js build prompt), Part C (Veo/Kling locked-camera prompt), Part D (35–45s reel script with midday->sunset->dusk->night arc & ALL CAPS CTA).',
-    },
-    tags: ['movielook', 'vocabulary', 'threejs', 'reel', 'prompt', 'veo', 'kling', 'runway'],
-    routingKeywords: ['movielook', 'plain build', 'movie scene', '10 words', 'reel script', 'veo', 'kling', 'runway', 'three.js', 'মুভিলুক', 'রিল স্ক্রিপ্ট', '১০ শব্দ'],
-  },
-
   /* ── 5. Audio and Post Production (5) ── */
   {
     id: 'dialogue-and-voice-direction',
