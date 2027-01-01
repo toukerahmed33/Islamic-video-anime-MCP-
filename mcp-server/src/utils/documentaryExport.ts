@@ -80,7 +80,7 @@ export function exportDocumentaryProductionPackage(input: {
   validated: boolean;
   content: string;
 } {
-  // Fast path: export single SKILL.md (any of 50 skills) or bundle of documentary SKILL.md files
+  // Fast path: export single SKILL.md (any of 80 skills) or bundle of documentary SKILL.md files
   if (input.format === 'skill-md') {
     if (input.skillId) {
       const unified = getUnifiedSkill(input.skillId);
@@ -97,7 +97,7 @@ export function exportDocumentaryProductionPackage(input: {
       const suggestions = suggestSimilarSkillIds(input.skillId);
       return {
         ok: false,
-        error: `Unknown skillId "${sanitizeText(input.skillId, 80)}".${suggestions.length > 0 ? ` Did you mean: ${suggestions.join(', ')}?` : ''} Call list_skills to inspect all 50 valid IDs.`,
+        error: `Unknown skillId "${sanitizeText(input.skillId, 80)}".${suggestions.length > 0 ? ` Did you mean: ${suggestions.join(', ')}?` : ''} Call list_skills to inspect all 80 valid IDs.`,
         format: input.format,
         mimeType: 'text/markdown',
         schema_version: DOCUMENTARY_SCHEMA_VERSION,

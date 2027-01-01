@@ -9,6 +9,7 @@ import { createFullBackupBundle } from './services/backupService';
 import { exportSkillsZip, triggerFileDownload } from './services/skillMarkdown';
 import type { NavSection } from './types/models';
 
+const MotionStudioPage = lazy(() => import('./pages/MotionStudioPage').then((m) => ({ default: m.MotionStudioPage })));
 const SkillsPage = lazy(() => import('./pages/SkillsPage').then((m) => ({ default: m.SkillsPage })));
 const KnowledgePage = lazy(() => import('./pages/KnowledgePage').then((m) => ({ default: m.KnowledgePage })));
 const TimelinePage = lazy(() => import('./pages/TimelinePage').then((m) => ({ default: m.TimelinePage })));
@@ -120,6 +121,8 @@ export default function App() {
             onQuickAction={(action) => void handleQuickAction(action)}
           />
         );
+      case 'motion-studio':
+        return <MotionStudioPage notify={notify} />;
       case 'skills':
         return (
           <SkillsPage

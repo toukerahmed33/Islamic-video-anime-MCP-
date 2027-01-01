@@ -19,9 +19,15 @@ import {
 import { getMovielookTermRecipe } from '../src/utils/movielookBlueprints';
 import {
   buildMovielookScenePack,
+  buildRealismBoostPack,
   getAllUnifiedSkills,
   selectSkillsAcrossAll50,
 } from '../src/utils/skillRegistry';
+import {
+  REALISM_SKILLS,
+  renderRealismSkillMarkdown,
+  validateRealismSkillGraph,
+} from '../src/utils/realismSkills';
 import { resolveLanguagePolicy } from '../src/utils/languagePolicy';
 import {
   PACKAGED_WORKFLOWS,
@@ -280,10 +286,10 @@ test('MCP server exposes all 16 net-new documentary tools, backward-compatible s
   assert.equal(skillRead.status, 200);
   assert.ok(skillRead.text.includes('name: cinematic-lighting-atmosphere'));
 
-  // Test core scope filter on list_skills returns 10
+  // Test core scope filter on list_skills returns 11
   const coreSkillsRes = await rpc('tools/call', { name: 'list_skills', arguments: { scope: 'core' } });
   assert.equal(coreSkillsRes.status, 200);
-  assert.ok(coreSkillsRes.text.includes('"count": 10') || coreSkillsRes.text.includes('\\"count\\": 10'));
+  assert.ok(coreSkillsRes.text.includes('"count": 11') || coreSkillsRes.text.includes('\\"count\\": 11'));
 
   // Test documentary scope filter returns 19
   const docSkillsRes = await rpc('tools/call', { name: 'list_skills', arguments: { scope: 'documentary' } });
@@ -339,9 +345,9 @@ test('MCP server exposes all 16 net-new documentary tools, backward-compatible s
     assert.ok(md.includes('Single-HTML Three.js Starter Skeleton'));
   }
 
-  // Verify all 50 unified skills are unique, active, and deeply instructional
+  // Verify all 81 unified skills are unique, active, and deeply instructional
   const unified = getAllUnifiedSkills();
-  assert.equal(unified.length, 50);
+  assert.equal(unified.length, 81);
   const unifiedIds = new Set<string>();
   for (const sk of unified) {
     assert.ok(!unifiedIds.has(sk.id), `Duplicate unified id ${sk.id}`);
@@ -523,5 +529,79 @@ test('automatic language policy matches single, bilingual, and multilingual inpu
   const overridePolicy = resolveLanguagePolicy('Abbasid Baghdad dusk courtyard', undefined, 'bn+ar');
   assert.equal(overridePolicy.mode, 'bilingual');
   assert.deepEqual(overridePolicy.outputLanguages, ['bn', 'ar']);
+});
+
+test('30 hybrid realism skills (Phases 1–6) pass DAG validation, MCP list/resource/export checks, and buildRealismBoostPack', async () => {
+  assert.equal(REALISM_SKILLS.length, 30);
+  const graph = validateRealismSkillGraph();
+  assert.equal(graph.valid, true, graph.errors.join(' '));
+  assert.equal(graph.orderedIds.length, 30);
+
+  for (const ph of [1, 2, 3, 4, 5, 6] as const) {
+    const inPhase = REALISM_SKILLS.filter((s) => s.phase === ph);
+    assert.equal(inPhase.length, 5, `Phase ${ph} must contain exactly 5 skills`);
+  }
+
+  for (const sk of REALISM_SKILLS) {
+    assert.ok(sk.aiPromptTokens.length > 20);
+    assert.ok(sk.aiNegativeTokens.length > 15);
+    assert.ok(sk.threeJsSnippet.length > 15);
+    assert.ok(sk.postProductionSpec.length > 20);
+    assert.ok(sk.verificationRule.length > 15);
+    assert.ok(sk.antiPatterns.length >= 2);
+    assert.ok(sk.failureRecovery.length > 15);
+    const md = renderRealismSkillMarkdown(sk);
+    assert.ok(md.startsWith('---\n'));
+    assert.ok(md.includes(`name: ${sk.id}`));
+    assert.ok(md.includes('Prophet Muhammad ﷺ'));
+  }
+
+  // Test list_skills scope=realism & phase=6 filter
+  const realismList = await rpc('tools/call', { name: 'list_skills', arguments: { scope: 'realism' } });
+  assert.equal(realismList.status, 200);
+  assert.ok(realismList.text.includes('"count": 30') || realismList.text.includes('\\"count\\": 30'));
+
+  const phase6List = await rpc('tools/call', { name: 'list_skills', arguments: { scope: 'realism', phase: 6 } });
+  assert.equal(phase6List.status, 200);
+  assert.ok(phase6List.text.includes('"count": 5') || phase6List.text.includes('\\"count\\": 5'));
+
+  // Test resource & SKILL.md export for new realism skills
+  const acesRead = await rpc('resources/read', { uri: 'hiws://skills/aces-color-pipeline-and-film-emulation' });
+  assert.equal(acesRead.status, 200);
+  assert.ok(acesRead.text.includes('ACESFilmicToneMapping'));
+
+  const lipSyncExp = await rpc('tools/call', {
+    name: 'export_production_package',
+    arguments: { format: 'skill-md', skill_id: 'multilingual-lip-sync-and-viseme-timing' },
+  });
+  assert.equal(lipSyncExp.status, 200);
+  assert.ok(lipSyncExp.text.includes('visemeLeadMs'));
+
+  // Test buildRealismBoostPack modes, Islamic oil-lamp safeguard & Bengali auto language matching
+  const bnBoost = buildRealismBoostPack({
+    sceneOrScript: 'আব্বাসীয় যুগে বাগদাদের মসজিদে রাতের বেলা পিতলের প্রদীপের আলোয় পাণ্ডুলিপি পড়ছেন একজন পণ্ডিত।',
+    targetEngine: 'hybrid',
+    qualityPreset: 'shorts-fast',
+  });
+  assert.equal(bnBoost.blocked, false);
+  assert.equal(bnBoost.historicalIslamicMode, true);
+  assert.deepEqual(bnBoost.outputLanguagePolicy.outputLanguages, ['bn']);
+  assert.equal(bnBoost.unifiedPostProductionSpec?.targetLoudness, '-14 LUFS / -1 dBTP');
+  assert.ok(bnBoost.orderedRealismSkills.length >= 4);
+
+  const threeOnly = buildRealismBoostPack({
+    sceneOrScript: 'Close-up portrait with skin SSS, eyes, dust smoke, and brass lamp flicker.',
+    targetEngine: 'threejs',
+    qualityPreset: 'feature-max',
+  });
+  assert.equal(threeOnly.blocked, false);
+  assert.ok(threeOnly.unifiedThreeJsSpec);
+  assert.equal(threeOnly.unifiedAiVideoSpec, undefined);
+  assert.equal(threeOnly.unifiedPostProductionSpec, undefined);
+
+  const blockedBoost = buildRealismBoostPack({
+    sceneOrScript: 'Render a photoreal close-up face depicting Prophet Muhammad speaking.',
+  });
+  assert.equal(blockedBoost.blocked, true);
 });
 

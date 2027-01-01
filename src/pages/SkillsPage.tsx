@@ -11,6 +11,7 @@ import {
   History,
   Play,
   Plus,
+  RefreshCw,
   Search,
   Trash2,
   Upload,
@@ -51,6 +52,10 @@ import { SkillsDashboardPanel } from '../components/skills/SkillsDashboardPanel'
 import { SkillCategoriesPanel } from '../components/skills/SkillCategoriesPanel';
 import { SkillDependenciesPanel } from '../components/skills/SkillDependenciesPanel';
 import { SkillSimulatorPanel } from '../components/skills/SkillSimulatorPanel';
+import {
+  getBuiltInSkillCount,
+  syncBuiltInMcpSkillsToDb,
+} from '../services/mcpSkillSync';
 
 interface SkillsPageProps {
   revision: number;
@@ -142,6 +147,9 @@ export function SkillsPage({
   } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const autoSyncedRef = useRef(false);
+  const [syncingBuiltIns, setSyncingBuiltIns] = useState(false);
+  const builtInTotal = useMemo(() => getBuiltInSkillCount(), []);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -165,11 +173,46 @@ export function SkillsPage({
     }
   }, [notify]);
 
+  const handleSyncBuiltIns = useCallback(
+    async (silentIfNoop = false) => {
+      setSyncingBuiltIns(true);
+      try {
+        const res = await syncBuiltInMcpSkillsToDb({ repairCategories: !silentIfNoop });
+        if (res.addedSkills > 0 || res.repairedCategories > 0) {
+          await loadAll();
+          onDataChanged();
+          notify(
+            'success',
+            res.addedSkills > 0
+              ? `Synced ${res.addedSkills} built-in skill(s) into local library (${res.totalBuiltIn} total available).`
+              : `Repaired ${res.repairedCategories} built-in category assignment(s).`
+          );
+        } else if (!silentIfNoop) {
+          notify('info', `All ${res.totalBuiltIn} built-in MCP skills are already synced locally.`);
+        }
+      } catch (err) {
+        if (!silentIfNoop) {
+          notify('error', `Failed to sync built-in skills: ${err instanceof Error ? err.message : 'database error'}`);
+        }
+      } finally {
+        setSyncingBuiltIns(false);
+      }
+    },
+    [loadAll, onDataChanged, notify]
+  );
+
   useEffect(() => {
     void loadAll();
   }, [loadAll, revision]);
 
-  const startNewSkill = useCallback(() => {
+  useEffect(() => {
+    if (autoSyncedRef.current) return;
+    autoSyncedRef.current = true;
+    void handleSyncBuiltIns(true);
+  }, [handleSyncBuiltIns]);
+
+  const startNewSkill = useCallback((defaultCategoryId?: string) => {
+    const targetCat = defaultCategoryId || 'historical-research';
     const id = 'new-historical-skill';
     const starterSections: SkillSections = {
       roleAndExpertise: 'Islamic history research specialist.',
@@ -186,7 +229,7 @@ export function SkillsPage({
       id,
       description: 'Reusable historical research or cinematic specification skill.',
       version: '1.0.0',
-      category: 'historical-research',
+      category: targetCat,
       status: 'draft',
       tags: ['research'],
       body: buildStructuredMarkdownBody(starterSections),
@@ -197,7 +240,7 @@ export function SkillsPage({
     setFormId('');
     setFormName('');
     setFormDescription('');
-    setFormCategoryId('historical-research');
+    setFormCategoryId(targetCat);
     setFormVersion('1.0.0');
     setFormTags('research');
     setFormStatus('draft');
@@ -724,6 +767,15 @@ export function SkillsPage({
           />
           <button
             type="button"
+            disabled={syncingBuiltIns}
+            onClick={() => void handleSyncBuiltIns(false)}
+            className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 rounded-md border border-gold/40 bg-gold-soft px-3.5 py-2 text-xs font-medium text-gold transition-colors hover:opacity-90 disabled:opacity-50"
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${syncingBuiltIns ? 'animate-spin' : ''}`} />
+            {syncingBuiltIns ? 'Syncing…' : `Sync ${builtInTotal} Built-in`}
+          </button>
+          <button
+            type="button"
             onClick={() => fileInputRef.current?.click()}
             className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 rounded-md border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-sand-primary transition-colors hover:bg-surface-hover"
           >
@@ -740,7 +792,7 @@ export function SkillsPage({
           </button>
           <button
             type="button"
-            onClick={startNewSkill}
+            onClick={() => startNewSkill()}
             className="whitespace-nowrap shrink-0 inline-flex items-center gap-1.5 rounded-md bg-gold px-4 py-2 text-xs font-semibold text-[#14130f] transition-colors hover:bg-gold-hover"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -800,6 +852,13 @@ export function SkillsPage({
         <SkillCategoriesPanel
           categories={categories}
           skills={skills}
+          onSelectCategory={(categoryId) => {
+            setCategoryFilter(categoryId);
+            setActiveTab('library');
+          }}
+          onCreateInCategory={(categoryId) => {
+            startNewSkill(categoryId);
+          }}
           onDataChanged={() => {
             void loadAll();
             onDataChanged();
@@ -911,7 +970,7 @@ export function SkillsPage({
                   <p className="text-sm text-sand-secondary">No skills match your filters.</p>
                   <button
                     type="button"
-                    onClick={startNewSkill}
+                    onClick={() => startNewSkill()}
                     className="mt-3 rounded-md border border-border-strong px-3 py-1.5 text-xs font-medium text-gold hover:bg-surface-hover"
                   >
                     Create a Skill

@@ -23,6 +23,7 @@ import {
   MOVIELOOK_SKILLS,
 } from '../utils/movielookSkills';
 import { PACKAGED_SKILLS } from '../utils/packagedSkills';
+import { REALISM_SKILLS } from '../utils/realismSkills';
 import { getUnifiedSkill } from '../utils/skillRegistry';
 
 function jsonResource(uriHref: string, payload: unknown) {
@@ -170,7 +171,7 @@ export function registerAllHiwsResources(server: McpServer): void {
     skillTemplate,
     {
       title: 'Exportable SKILL.md Template',
-      description: 'Retrieve any of the 50 packaged HIWS skills (10 core + 19 documentary + 21 MovieLook) in exportable SKILL.md format with YAML frontmatter.',
+      description: 'Retrieve any of the 80 packaged HIWS skills (10 core + 19 documentary + 21 MovieLook + 30 advanced realism) in exportable SKILL.md format with YAML frontmatter.',
       mimeType: 'text/markdown',
     },
     async (uri, variables) => {
@@ -183,6 +184,7 @@ export function registerAllHiwsResources(server: McpServer): void {
         error: `Unknown skill ID "${id}".`,
         availableDocumentarySkills: DOCUMENTARY_SKILLS.map((s) => s.id),
         availableMovielookSkills: MOVIELOOK_SKILLS.map((s) => s.id),
+        availableRealismSkills: REALISM_SKILLS.map((s) => s.id),
         availableCoreSkills: PACKAGED_SKILLS.map((s) => s.id),
       });
     }

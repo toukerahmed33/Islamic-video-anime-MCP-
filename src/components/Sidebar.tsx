@@ -31,6 +31,7 @@ export interface NavItemConfig {
 
 export const NAV_ITEMS: NavItemConfig[] = [
   { id: 'dashboard', label: 'Dashboard', group: 'Core Studio', icon: LayoutDashboard },
+  { id: 'motion-studio', label: 'Motion Studio', group: 'Core Studio', icon: Film },
   { id: 'skills', label: 'Skills Library', group: 'Core Studio', icon: FileCode2 },
   { id: 'workflows', label: 'Workflows', group: 'Core Studio', icon: GitBranch },
   { id: 'knowledge', label: 'Historical Knowledge', group: 'Historical Archives', icon: BookOpen },

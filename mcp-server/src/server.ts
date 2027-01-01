@@ -9,6 +9,7 @@ import { registerAllHiwsPrompts } from './prompts/index';
 import { registerAllHiwsResources } from './resources/index';
 import { registerDocumentaryTools } from './tools/documentary';
 import { registerHistoricalTools } from './tools/historical';
+import { registerMotionStudioTools } from './tools/motionStudio';
 import { registerProductionTools } from './tools/production';
 import { registerSkillTools } from './tools/skills';
 import { registerVisualTools } from './tools/visual';
@@ -32,6 +33,7 @@ export interface McpToolCatalogEntry {
     | 'Workflow Orchestration'
     | 'Auto Skill Router'
     | 'Documentary Animation Engine'
+    | 'Motion Studio Core'
     | 'Legacy Compatibility';
   description: string;
   classification: 'Built-in reference' | 'Rule-based planner' | 'Safeguard validator' | 'Legacy alias';
@@ -175,13 +177,13 @@ export const AUTO_SKILL_ROUTER_TOOL_CATALOG: McpToolCatalogEntry[] = [
   {
     name: 'list_skills',
     category: 'Auto Skill Router',
-    description: 'Lightweight metadata index for all 50 HIWS skills (10 core + 19 documentary + 21 MovieLook). Always follow with get_skill, build_movielook_pack, or build_video_production_pack to read FULL instructions.',
+    description: 'Lightweight metadata index for all 81 HIWS skills (11 core + 19 documentary + 21 MovieLook + 30 realism). Always follow with get_skill, build_movielook_pack, build_realism_boost_pack, or build_video_production_pack to read FULL instructions.',
     classification: 'Built-in reference',
   },
   {
     name: 'get_skill',
     category: 'Auto Skill Router',
-    description: 'Fetch FULL executable instructions (SKILL.md or structured JSON) for 1–8 skills across all 50 skills, including Three.js/GLSL code recipes, defaultParams, playbooks, anti-patterns, and Bengali examples.',
+    description: 'Fetch FULL executable instructions (SKILL.md or structured JSON) for 1–8 skills across all 81 skills, including AI prompt tokens, Three.js/GLSL code recipes, post-production specs, anti-patterns, and safeguards.',
     classification: 'Built-in reference',
   },
   {
@@ -191,15 +193,21 @@ export const AUTO_SKILL_ROUTER_TOOL_CATALOG: McpToolCatalogEntry[] = [
     classification: 'Rule-based planner',
   },
   {
+    name: 'build_realism_boost_pack',
+    category: 'Auto Skill Router',
+    description: 'Compose a hybrid AI Video + Three.js + Post-Production realism upgrade pack from the 30-skill Advanced Realism Suite (Phases 1–6: skin/eyes/weathering, physics/cloth/smoke, camera/I2V/continuity, lip-sync/micro-acting, Islamic architecture/crowds, 3D audio/ACES color/LUFS mastering).',
+    classification: 'Rule-based planner',
+  },
+  {
     name: 'select_skills_for_script',
     category: 'Auto Skill Router',
-    description: 'Automatically choose the best skills across ALL 50 HIWS skills in prerequisite DAG order for an English or Bengali script, prompt, or MovieLook build.',
+    description: 'Automatically choose the best skills across ALL 81 HIWS skills in prerequisite DAG order for a script, prompt, or MovieLook build in any language.',
     classification: 'Rule-based planner',
   },
   {
     name: 'build_video_production_pack',
     category: 'Auto Skill Router',
-    description: 'Assemble an ordered FULL-instruction pack from ANY of the 50 HIWS skills with workflow steps, code recipes/playbooks, and Android AI video checklist.',
+    description: 'Assemble an ordered FULL-instruction pack from ANY of the 81 HIWS skills with workflow steps, code recipes/playbooks, post-production specs, and Android AI video checklist.',
     classification: 'Rule-based planner',
   },
 ];
@@ -223,11 +231,31 @@ export const DOCUMENTARY_ENGINE_TOOL_CATALOG: McpToolCatalogEntry[] = [
   { name: 'export_production_package', category: 'Documentary Animation Engine', description: 'Stage 11: Zod-validated export in 10 formats including JSON, Storyboard MD, Bibles, Reports, and SKILL.md.', classification: 'Rule-based planner' },
 ];
 
+export const MOTION_STUDIO_TOOL_CATALOG: McpToolCatalogEntry[] = [
+  { name: 'analyze_production_script', category: 'Motion Studio Core', description: 'Phase 02: Analyze script across podcast, 2.5d, 3d, or hybrid modes and 16:9/9:16/1:1 formats with claims, complexity, and safeguards.', classification: 'Rule-based planner' },
+  { name: 'generate_shot_sequence', category: 'Motion Studio Core', description: 'Phase 02: Generate adaptive variable shot counts per scene with all 19 canonical Shot fields.', classification: 'Rule-based planner' },
+  { name: 'create_documentary_storyboard', category: 'Motion Studio Core', description: 'Phase 02: Build editable storyboard panels with draft approval states and aspect-ratio resolution locks.', classification: 'Rule-based planner' },
+  { name: 'generate_production_blueprint', category: 'Motion Studio Core', description: 'Phase 02: Produce a complete typed Project blueprint uniting scenes, shots, bibles, audio specs, storyboard, and timeline.', classification: 'Rule-based planner' },
+  { name: 'generate_production_timeline', category: 'Motion Studio Core', description: 'Phase 02: Generate contiguous mode-aware timelines with video, voice, captions, ambience, music, and mastering targets.', classification: 'Rule-based planner' },
+  { name: 'create_podcast_episode_plan', category: 'Motion Studio Core', description: 'Phase 03: Build speaker profiles, dialogue switching, B-roll cutaways, chapter markers, and -16 LUFS audio mastering specs (spec_only).', classification: 'Rule-based planner' },
+  { name: 'generate_podcast_visual_layout', category: 'Motion Studio Core', description: 'Phase 03: Generate safe-zone studio layouts, Kelvin lighting, waveform visualizer, lower-thirds, and RTL-aware caption bands (spec_only).', classification: 'Rule-based planner' },
+  { name: 'build_parallax_layer_plan', category: 'Motion Studio Core', description: 'Phase 04: Depth-sorted 2.5D foreground/midground/background/atmosphere specs, camera drift, static-image split workflow, and Wardrobe-Rule I2V prompts (spec_only).', classification: 'Rule-based planner' },
+  { name: 'generate_blender_scene_spec', category: 'Motion Studio Core', description: 'Phase 04: Validated Blender Cycles/Eevee scene manifest with Kelvin lighting locks, PBR weathering, crowd density, skill bindings, and --disable-autoexec (spec_only).', classification: 'Rule-based planner' },
+  { name: 'create_render_job', category: 'Motion Studio Core', description: 'Phase 05: Validate and enqueue an allowlisted RenderJob with idempotency, SSRF checks, safeguard blocks, and paid-adapter approval gate.', classification: 'Rule-based planner' },
+  { name: 'get_render_job_status', category: 'Motion Studio Core', description: 'Phase 05: Retrieve RenderJob lifecycle status, progress, attempts, and verified OutputAsset links.', classification: 'Rule-based planner' },
+  { name: 'cancel_render_job', category: 'Motion Studio Core', description: 'Phase 05: Safely cancel a non-terminal queued or active RenderJob.', classification: 'Rule-based planner' },
+  { name: 'list_render_adapters', category: 'Motion Studio Core', description: 'Phase 05: Inspect registered external Render Adapters, capabilities, and honest health status (zero secrets).', classification: 'Rule-based planner' },
+  { name: 'assemble_post_production_package', category: 'Motion Studio Core', description: 'Phase 06: Build allowlisted FFmpeg concat/mux/loudnorm/subtitle/thumbnail assembly jobs across 16:9/9:16/1:1 (rejects unrendered upstream assets).', classification: 'Rule-based planner' },
+  { name: 'run_production_qc_gate', category: 'Motion Studio Core', description: 'Phase 07: Pre-render (VALIDATING) & post-render (QUALITY_CHECK) automated QC gates covering Islamic safeguards, period separation, continuity, LUFS/clipping, subtitle sync, and SHA-256 media integrity.', classification: 'Safeguard validator' },
+  { name: 'build_adaptive_character_spec', category: 'Motion Studio Core', description: 'Adaptive Character Architect: 7-stage life-stage DNA, 3-tier polish passes, and hybrid AI/2.5D/Three.js/Blender character specifications (spec_only).', classification: 'Rule-based planner' },
+];
+
 export const ALL_STANDALONE_TOOL_CATALOG: McpToolCatalogEntry[] = [
   ...PHASE8_TOOL_CATALOG,
   ...PHASE10_WORKFLOW_TOOL_CATALOG,
   ...AUTO_SKILL_ROUTER_TOOL_CATALOG,
   ...DOCUMENTARY_ENGINE_TOOL_CATALOG,
+  ...MOTION_STUDIO_TOOL_CATALOG,
 ];
 
 export const LEGACY_TOOL_CATALOG: McpToolCatalogEntry[] = [
@@ -268,7 +296,7 @@ export const MCP_RESOURCE_CATALOG: McpResourceCatalogEntry[] = [
   { uri: 'hiws://guidelines/historical-integrity', name: 'Integrity Guidelines (Legacy)', category: 'Legacy Compatibility', description: 'Legacy alias for hiws://quality/historical-rules.', classification: 'Legacy alias' },
   { uri: 'hiws://movielook/plan', name: 'MovieLook Plan & 4 Prompts', category: 'Production Templates', description: 'Workflow plan, 20-skill overview, and 4 copy-ready prompts (Build, Smooth, Look, Bangla Reel Script).', classification: 'Example template' },
   { uri: 'hiws://cities/{slug}', name: 'City Profile Template', category: 'Template', description: 'Dynamic template resource returning a period city profile by slug.', classification: 'Dynamic template' },
-  { uri: 'hiws://skills/{id}', name: 'Exportable SKILL.md Template', category: 'Template', description: 'Dynamic template resource returning any of the 50 packaged skills (10 core + 19 documentary + 21 MovieLook) as SKILL.md.', classification: 'Dynamic template' },
+  { uri: 'hiws://skills/{id}', name: 'Exportable SKILL.md Template', category: 'Template', description: 'Dynamic template resource returning any of the 80 packaged skills (10 core + 19 documentary + 21 MovieLook + 30 realism) as SKILL.md.', classification: 'Dynamic template' },
 ];
 
 export const MCP_PROMPT_CATALOG: McpPromptCatalogEntry[] = [
@@ -300,7 +328,7 @@ export function createHiwsMcpServer(options?: CreateHiwsMcpServerOptions): McpSe
       resources: {},
       prompts: {},
     },
-    instructions: `${STORAGE_BOUNDARY_NOTICE} IMPORTANT: list_skills returns short descriptions ONLY. Before writing code, prompts, or scripts using any HIWS skill, ALWAYS call get_skill (for 1–8 specific skills), build_movielook_pack (for MovieLook Three.js 10-term scenes), or build_video_production_pack (for full multi-skill packs) to load FULL executable instructions. AUTOMATIC LANGUAGE POLICY (universal across ALL languages): If the user's script/prompt is in a single language (English, Bengali, Arabic, Hindi, Urdu, Persian, Spanish, French, etc.), respond, narrate, and write reel scripts strictly in THAT language ONLY — never add unrequested translations. If the user provides or explicitly requests two or more languages together (e.g. Bengali and English, Arabic and English), output ALL requested languages together cleanly separated under clear labels. Keep programming code, JSON keys, skill IDs, and Three.js/GLSL syntax in valid English. Always obey outputLanguagePolicy.assistantDirective when returned by a tool. Never depict Prophet Muhammad ﷺ, never fabricate citations/hadith gradings/ijma, and explicitly mark artistic reconstructions.`,
+    instructions: `${STORAGE_BOUNDARY_NOTICE} IMPORTANT: list_skills returns short descriptions ONLY. Before writing code, prompts, or scripts using any HIWS skill, ALWAYS call get_skill (for 1–8 specific skills), build_movielook_pack (for MovieLook Three.js 10-term scenes), build_realism_boost_pack (for hybrid AI Video + Three.js + Post-Production photorealism upgrades across Phases 1–6), or build_video_production_pack (for full multi-skill packs) to load FULL executable instructions across all 80 skills. AUTOMATIC LANGUAGE POLICY (universal across ALL languages): If the user's script/prompt is in a single language (English, Bengali, Arabic, Hindi, Urdu, Persian, Spanish, French, etc.), respond, narrate, and write reel scripts strictly in THAT language ONLY — never add unrequested translations. If the user provides or explicitly requests two or more languages together (e.g. Bengali and English, Arabic and English), output ALL requested languages together cleanly separated under clear labels. Keep programming code, JSON keys, skill IDs, and Three.js/GLSL syntax in valid English. Always obey outputLanguagePolicy.assistantDirective when returned by a tool. Never depict Prophet Muhammad ﷺ, never fabricate citations/hadith gradings/ijma, and explicitly mark artistic reconstructions.`,
   });
 
   registerHistoricalTools(server);
@@ -309,6 +337,7 @@ export function createHiwsMcpServer(options?: CreateHiwsMcpServerOptions): McpSe
   registerWorkflowTools(server);
   registerSkillTools(server);
   registerDocumentaryTools(server);
+  registerMotionStudioTools(server);
   registerAllHiwsResources(server);
   registerAllHiwsPrompts(server);
 

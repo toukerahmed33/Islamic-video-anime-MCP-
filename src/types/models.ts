@@ -5,6 +5,7 @@
 
 export type NavSection =
   | 'dashboard'
+  | 'motion-studio'
   | 'skills'
   | 'knowledge'
   | 'timeline'

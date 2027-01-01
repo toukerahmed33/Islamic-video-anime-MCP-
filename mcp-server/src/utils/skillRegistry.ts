@@ -29,14 +29,22 @@ import {
   getEnrichedMovielookSkill,
 } from './movielookSkills';
 import { PACKAGED_SKILLS, type PackagedSkill } from './packagedSkills';
+import {
+  REALISM_PHASE_META,
+  REALISM_SKILLS,
+  renderRealismSkillMarkdown,
+  type RealismPhase,
+  type RealismTargetEngine,
+} from './realismSkills';
 import { checkIslamicAndHistoricalSafeguards } from './safeguards';
 
-export type SkillScope = 'core' | 'documentary' | 'movielook';
+export type SkillScope = 'core' | 'documentary' | 'movielook' | 'realism';
 
 export interface UnifiedSkillRecord {
   id: string;
   name: string;
   scope: SkillScope;
+  phase?: RealismPhase;
   categoryId: string;
   version: string;
   status: 'active' | 'disabled';
@@ -251,7 +259,28 @@ export function getAllUnifiedSkills(): UnifiedSkillRecord[] {
     },
   }));
 
-  return [...core, ...doc, ...ml];
+  const realism: UnifiedSkillRecord[] = REALISM_SKILLS.map((s) => ({
+    id: s.id,
+    name: s.name,
+    scope: 'realism',
+    phase: s.phase,
+    categoryId: `realism-phase-${s.phase}`,
+    version: s.version,
+    status: 'active',
+    description: s.description,
+    tags: s.tags,
+    dependencies: s.dependencies,
+    routingKeywords: s.routingKeywords,
+    markdown: renderRealismSkillMarkdown(s),
+    structured: {
+      ...s,
+      scope: 'realism',
+      phaseLabel: REALISM_PHASE_META[s.phase].label,
+      status: 'active',
+    },
+  }));
+
+  return [...core, ...doc, ...ml, ...realism];
 }
 
 export function getUnifiedSkill(id: string): UnifiedSkillRecord | undefined {
@@ -459,6 +488,7 @@ export function selectSkillsAcrossAll50(options: {
     addScore('islamic-story-verification-gate', 52, 'Mandatory pre-script verification gate');
     addScore('vertical-islamic-story-script', 46, 'Core 60–150s retention beat sheet');
     addScore('stylized-3d-character-evolution', 35, 'Consistent Master Anchor planning');
+    addScore('adaptive-character-architect', 40, '7-stage adaptive & polishable character DNA');
     addScore('visual-metaphor-and-transitions', 32, 'Time-of-day color cues & transitions');
     addScore('shorts-camera-and-kinetic-captions', 38, '9:16 safe zones & kinetic captions');
     addScore('storyboard-to-production-prompts', 40, 'Wardrobe-Rule I2V production cards');
@@ -480,6 +510,7 @@ export function selectSkillsAcrossAll50(options: {
   } else if (detectedFormat === 'character-design') {
     addScore('islamic-story-verification-gate', 48, 'Sacred depiction guardrail');
     addScore('historical-period-guardrails', 42, 'Attested textile accuracy check');
+    addScore('adaptive-character-architect', 54, 'Parametric 7-stage & polishable hybrid Character DNA');
     addScore('stylized-3d-character-evolution', 48, 'Silhouette-first Master Anchor');
     addScore('character-continuity-engine', 44, 'Reusable Character Bible locks');
   } else if (detectedFormat === 'verification-only') {
@@ -712,5 +743,229 @@ export function buildMovielookScenePack(options: {
       visibilityFixPrompt: `Stage [NUMBER] [TERM] is barely visible. Make its before/after toggle difference obvious using its defaultParams and verificationRule. Change nothing else.`,
       reelScriptPrompt: `Refine this ${durationSec}s reel script strictly in ${activeLangNames} (max 9 spoken words per step) ending with CTA comment keyword: ${ctaKeyword}. ${outputLanguagePolicy.assistantDirective}`,
     },
+  };
+}
+
+export type RealismQualityPreset = 'shorts-fast' | 'documentary-cinema' | 'feature-max';
+
+/** Alias highlighting full 81-skill coverage while keeping selectSkillsAcrossAll50 backward compatible. */
+export const selectSkillsAcrossAll80 = selectSkillsAcrossAll50;
+
+/**
+ * Selects top non-redundant skills across the 30-skill hybrid Realism Suite (Phases 1–6)
+ * and composes a unified AI Video + Three.js/GLSL/WebAudio + Post-Production upgrade pack.
+ */
+export function buildRealismBoostPack(options: {
+  sceneOrScript: string;
+  targetEngine?: RealismTargetEngine;
+  qualityPreset?: RealismQualityPreset;
+  phases?: RealismPhase[];
+  maxSkills?: number;
+  historicalIslamic?: boolean;
+  outputLanguage?: string;
+}) {
+  const safeguardCheck = checkIslamicAndHistoricalSafeguards(options.sceneOrScript);
+  if (safeguardCheck.blocked) {
+    return {
+      blocked: true as const,
+      blockReason: safeguardCheck.blockReason ?? 'Prohibited sacred depiction detected.',
+    };
+  }
+
+  const outputLanguagePolicy = resolveLanguagePolicy(options.sceneOrScript, undefined, options.outputLanguage);
+  const targetEngine: RealismTargetEngine = options.targetEngine ?? 'hybrid';
+  const qualityPreset: RealismQualityPreset = options.qualityPreset ?? 'documentary-cinema';
+  const defaultCap = qualityPreset === 'shorts-fast' ? 5 : qualityPreset === 'feature-max' ? 10 : 8;
+  const maxSkills = Math.max(3, Math.min(options.maxSkills ?? defaultCap, 12));
+
+  const historicalIslamic =
+    options.historicalIslamic ??
+    /islamic|abbasid|baghdad|cordoba|damascus|cairo|mosque|madrasa|caliph|hijaz|caravan|মসজিদ|বাগদাদ|আব্বাসীয়|ইসলাম|بغداد|مسجد|أندلس/i.test(
+      options.sceneOrScript
+    );
+
+  const lower = options.sceneOrScript.toLowerCase();
+  const phaseFilter = options.phases && options.phases.length > 0 ? new Set(options.phases) : null;
+
+  const candidates = REALISM_SKILLS.filter((s) => {
+    if (phaseFilter && !phaseFilter.has(s.phase)) return false;
+    if (targetEngine !== 'hybrid' && !s.targetEngines.includes(targetEngine)) return false;
+    return true;
+  });
+
+  const scored = candidates.map((skill) => {
+    let score = 0;
+    const reasons: string[] = [];
+    const matchedKeywords = skill.routingKeywords.filter((kw) => lower.includes(kw.toLowerCase()));
+    if (matchedKeywords.length > 0) {
+      score += Math.min(matchedKeywords.length * 18, 60);
+      reasons.push(`Matched scene cues: ${matchedKeywords.slice(0, 4).join(', ')}`);
+    }
+
+    // Quality preset weighting
+    if (qualityPreset === 'shorts-fast' && (skill.phase === 3 || skill.phase === 6 || skill.id === 'expressive-eyes-and-micro-gaze')) {
+      score += 12;
+    } else if (qualityPreset === 'documentary-cinema' && (skill.phase === 5 || skill.phase === 6 || skill.phase === 3)) {
+      score += 10;
+    } else if (qualityPreset === 'feature-max') {
+      score += 8;
+    }
+
+    if (historicalIslamic && skill.phase === 5) {
+      score += 22;
+      reasons.push('Boosted for historical Islamic era authenticity');
+    }
+
+    // Ensure baseline high-impact picks even on short prompts
+    if (
+      skill.id === 'aces-color-pipeline-and-film-emulation' ||
+      skill.id === 'physical-lens-and-cinema-optics' ||
+      skill.id === 'era-purity-and-anachronism-forensics' ||
+      skill.id === 'micro-surface-weathering-and-decals'
+    ) {
+      score += 14;
+      if (reasons.length === 0) reasons.push('Core high-impact realism baseline');
+    }
+
+    return { skill, score, reasons };
+  });
+
+  // Phase diversity selection: pick top 1 from each available phase first, then fill by highest score
+  const picked: typeof scored = [];
+  const pickedIds = new Set<string>();
+  const availablePhases = Array.from(new Set(scored.map((s) => s.skill.phase))).sort((a, b) => a - b);
+
+  for (const ph of availablePhases) {
+    if (picked.length >= maxSkills) break;
+    const bestInPhase = scored
+      .filter((item) => item.skill.phase === ph && !pickedIds.has(item.skill.id))
+      .sort((a, b) => b.score - a.score)[0];
+    if (bestInPhase && (bestInPhase.score >= 10 || picked.length < 3)) {
+      picked.push(bestInPhase);
+      pickedIds.add(bestInPhase.skill.id);
+    }
+  }
+
+  for (const item of scored.sort((a, b) => b.score - a.score)) {
+    if (picked.length >= maxSkills) break;
+    if (!pickedIds.has(item.skill.id)) {
+      picked.push(item);
+      pickedIds.add(item.skill.id);
+    }
+  }
+
+  // Resolve prerequisite ordering strictly within REALISM_SKILLS
+  const byId = new Map(REALISM_SKILLS.map((s) => [s.id, s]));
+  const reasonMap = new Map(picked.map((p) => [p.skill.id, p.reasons.join('; ') || 'Selected by realism optimizer']));
+  const orderedIds: string[] = [];
+  const visited = new Set<string>();
+  const visiting = new Set<string>();
+
+  const visit = (id: string) => {
+    if (visited.has(id) || visiting.has(id) || !byId.has(id)) return;
+    visiting.add(id);
+    for (const dep of byId.get(id)!.dependencies) {
+      visit(dep);
+    }
+    visiting.delete(id);
+    visited.add(id);
+    orderedIds.push(id);
+  };
+
+  for (const p of picked) visit(p.skill.id);
+
+  const orderedSkills = orderedIds.map((id, idx) => {
+    const sk = byId.get(id)!;
+    const isDirect = pickedIds.has(id);
+    return {
+      executionOrder: idx + 1,
+      id: sk.id,
+      name: sk.name,
+      phase: sk.phase,
+      pillar: sk.pillar,
+      includedAsPrerequisite: !isDirect,
+      selectionReason: isDirect ? reasonMap.get(id) : 'Required prerequisite dependency for realism look.',
+      targetEngines: sk.targetEngines,
+      ...(targetEngine === 'hybrid' || targetEngine === 'ai-video'
+        ? { aiPromptTokens: sk.aiPromptTokens, aiNegativeTokens: sk.aiNegativeTokens }
+        : {}),
+      ...(targetEngine === 'hybrid' || targetEngine === 'threejs'
+        ? { threeJsSnippet: sk.threeJsSnippet, defaultParams: sk.defaultParams }
+        : {}),
+      ...(targetEngine === 'hybrid' || targetEngine === 'post-production'
+        ? { postProductionSpec: sk.postProductionSpec }
+        : {}),
+      verificationRule: sk.verificationRule,
+      antiPatterns: sk.antiPatterns,
+      failureRecovery: sk.failureRecovery,
+    };
+  });
+
+  const combinedPositiveTokens = orderedIds
+    .map((id) => byId.get(id)!.aiPromptTokens)
+    .join(', ');
+  const combinedNegativeTokens = Array.from(
+    new Set(
+      orderedIds
+        .flatMap((id) => byId.get(id)!.aiNegativeTokens.split(',').map((t) => t.trim()))
+        .filter(Boolean)
+    )
+  ).join(', ');
+
+  return {
+    blocked: false as const,
+    honestScopeNotice:
+      'Hybrid realism pre-production & code blueprint only — does NOT render MP4/MP3 directly. Apply the AI tokens in Veo/Kling/Runway, code recipes in Three.js, and mastering specs in CapCut/DaVinci.',
+    targetEngine,
+    qualityPreset,
+    historicalIslamicMode: historicalIslamic,
+    outputLanguagePolicy,
+    safeguardCheck,
+    totalRealismSkillsAvailable: REALISM_SKILLS.length,
+    selectedCount: orderedSkills.length,
+    phaseCoverage: Array.from(new Set(orderedSkills.map((s) => s.phase))).sort((a, b) => a - b),
+    ...(targetEngine === 'hybrid' || targetEngine === 'ai-video'
+      ? {
+          unifiedAiVideoSpec: {
+            positivePromptModifiers: combinedPositiveTokens,
+            negativePrompt: historicalIslamic
+              ? `${combinedNegativeTokens}, neon strips, electric wires, modern wristwatch, Prophet Muhammad ﷺ visual depiction`
+              : combinedNegativeTokens,
+            wardrobeRuleReminder: 'For Image-to-Video (Kling/Veo/Runway), describe camera move and subject motion ONLY — do not re-describe clothing colors.',
+          },
+        }
+      : {}),
+    ...(targetEngine === 'hybrid' || targetEngine === 'threejs'
+      ? {
+          unifiedThreeJsSpec: {
+            threeJsVersion: '0.170.0',
+            toneMapping: 'THREE.ACESFilmicToneMapping',
+            exposure: 0.96,
+            pixelRatioCap: 2,
+            snippetsBySkill: orderedSkills.map((s) => ({ id: s.id, snippet: byId.get(s.id)!.threeJsSnippet })),
+          },
+        }
+      : {}),
+    ...(targetEngine === 'hybrid' || targetEngine === 'post-production'
+      ? {
+          unifiedPostProductionSpec: {
+            targetLoudness: qualityPreset === 'shorts-fast' ? '-14 LUFS / -1 dBTP' : qualityPreset === 'feature-max' ? '-24 LUFS / -1 dBTP' : '-16 LUFS / -1 dBTP',
+            frameRate: qualityPreset === 'shorts-fast' ? '30 fps (1080x1920)' : '24 fps (1920x1080)',
+            musicDuckDb: -14,
+            colorPipeline: 'Balance exposure/WB per shot first -> apply single ACES/Filmic LUT at 40–70% + subtle 3–5% grain',
+            lipSyncToleranceMs: 40,
+            notesBySkill: orderedSkills.map((s) => ({ id: s.id, spec: byId.get(s.id)!.postProductionSpec })),
+          },
+        }
+      : {}),
+    orderedRealismSkills: orderedSkills,
+    islamicSafeguardNotes: historicalIslamic
+      ? [
+          'Historical Islamic oil-lamp swap active: replace modern LED/neon cues with 1900K–2200K brass oil lamps and pierced geometric lantern gobos.',
+          'Never visually depict Prophet Muhammad ﷺ and never fabricate hadith/Qur\'an citations or unreadable fake Arabic inscriptions.',
+        ]
+      : ['Never visually depict Prophet Muhammad ﷺ or fabricate historical quotes/citations.'],
+    assistantOutputInstruction:
+      `Apply orderedRealismSkills strictly in executionOrder across ${targetEngine} deliverables without using vague words like "realistic" or "4K". Follow every verificationRule and anti-pattern exclusion. ${outputLanguagePolicy.assistantDirective}`,
   };
 }

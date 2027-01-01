@@ -9,6 +9,8 @@ import { ConfirmDialog } from '../ConfirmDialog';
 interface SkillCategoriesPanelProps {
   categories: SkillCategoryRecord[];
   skills: SkillRecord[];
+  onSelectCategory?: (categoryId: string) => void;
+  onCreateInCategory?: (categoryId: string) => void;
   onDataChanged: () => void;
   notify: (kind: 'success' | 'error' | 'info', text: string) => void;
 }
@@ -16,6 +18,8 @@ interface SkillCategoriesPanelProps {
 export function SkillCategoriesPanel({
   categories,
   skills,
+  onSelectCategory,
+  onCreateInCategory,
   onDataChanged,
   notify,
 }: SkillCategoriesPanelProps) {
@@ -101,10 +105,31 @@ export function SkillCategoriesPanel({
                     </div>
                     <p className="mt-0.5 text-xs text-sand-secondary">{cat.description}</p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    <span className="font-mono text-xs tabular-nums text-sand-muted">
-                      {count} {count === 1 ? 'skill' : 'skills'}
-                    </span>
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    {onSelectCategory ? (
+                      <button
+                        type="button"
+                        onClick={() => onSelectCategory(cat.id)}
+                        className="rounded px-2 py-1 font-mono text-xs tabular-nums text-sand-secondary transition-colors hover:bg-surface-hover hover:text-gold"
+                        title={`Filter Library & Editor to ${cat.name}`}
+                      >
+                        {count} {count === 1 ? 'skill' : 'skills'}
+                      </button>
+                    ) : (
+                      <span className="font-mono text-xs tabular-nums text-sand-muted">
+                        {count} {count === 1 ? 'skill' : 'skills'}
+                      </span>
+                    )}
+                    {count === 0 && onCreateInCategory && (
+                      <button
+                        type="button"
+                        onClick={() => onCreateInCategory(cat.id)}
+                        className="inline-flex items-center gap-1 rounded border border-border-subtle bg-canvas px-2 py-1 text-[11px] font-medium text-teal-text hover:border-gold hover:text-gold"
+                      >
+                        <Plus className="h-3 w-3" />
+                        Add
+                      </button>
+                    )}
                     {cat.isCustom ? (
                       <button
                         type="button"
@@ -115,8 +140,12 @@ export function SkillCategoriesPanel({
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     ) : (
-                      <span title="Predefined core category" className="p-1.5 text-sand-muted">
-                        <Lock className="h-3.5 w-3.5" />
+                      <span
+                        title="Built-in category protected from deletion (skills inside remain freely editable)"
+                        className="inline-flex items-center gap-1 rounded border border-border-subtle bg-canvas px-2 py-1 text-[11px] text-sand-muted whitespace-nowrap"
+                      >
+                        <Lock className="h-3 w-3" />
+                        Protected
                       </span>
                     )}
                   </div>

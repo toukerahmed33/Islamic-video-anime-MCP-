@@ -327,7 +327,7 @@ test('Cloudflare Worker entry serves /, /health, /api/mcp/info, CORS preflight, 
   const infoRes = await worker.fetch(new Request('https://hiws-mcp.example.workers.dev/api/mcp/info'), env);
   assert.equal(infoRes.status, 200);
   const infoJson = (await infoRes.json()) as { tools: unknown[]; resources: unknown[]; prompts: unknown[] };
-  assert.equal(infoJson.tools.length, 40);
+  assert.equal(infoJson.tools.length, 57);
   assert.ok(infoJson.resources.length >= 15);
   assert.equal(infoJson.prompts.length, 11);
 
@@ -424,19 +424,22 @@ test('Phase 10 MCP workflow tools expose 7 tools and enforce validation, safegua
   assert.ok(exportRes.text.includes('local-rule-based'));
 });
 
-test('Auto Skill Router & Full-Instruction Delivery tools cover all 50 skills, get_skill, build_movielook_pack, and safeguards', async () => {
+test('Auto Skill Router & Full-Instruction Delivery tools cover all 81 skills, get_skill, build_movielook_pack, build_realism_boost_pack, and safeguards', async () => {
   const listRes = await rpc('tools/call', { name: 'list_skills', arguments: {} });
   assert.equal(listRes.status, 200);
   assert.ok(listRes.text.includes('vertical-islamic-story-script'));
   assert.ok(listRes.text.includes('storyboard-to-production-prompts'));
+  assert.ok(listRes.text.includes('adaptive-character-architect'));
   assert.ok(listRes.text.includes('script-intelligence'));
   assert.ok(listRes.text.includes('documentary-quality-control'));
   assert.ok(listRes.text.includes('bengali-voice-and-pronunciation-direction'));
   assert.ok(listRes.text.includes('movielook-vocabulary'));
   assert.ok(listRes.text.includes('movielook-ocean'));
   assert.ok(listRes.text.includes('movielook-sound'));
+  assert.ok(listRes.text.includes('photoreal-skin-and-sss-lookdev'));
+  assert.ok(listRes.text.includes('aces-color-pipeline-and-film-emulation'));
   assert.ok(listRes.text.includes('fetchInstructionsHint'));
-  assert.ok(listRes.text.includes('"count": 50') || listRes.text.includes('\\"count\\": 50'));
+  assert.ok(listRes.text.includes('"count": 81') || listRes.text.includes('\\"count\\": 81'));
 
   // Test get_skill returns FULL markdown instructions & recipes + auto dependency resolution
   const getMdRes = await rpc('tools/call', {
@@ -482,6 +485,22 @@ test('Auto Skill Router & Full-Instruction Delivery tools cover all 50 skills, g
   assert.ok(mlPack.text.includes('reelScript'));
   assert.ok(!mlPack.text.includes('banglaReelScript'));
   assert.ok(mlPack.text.includes('STRICT LANGUAGE RULE'));
+
+  // Test build_realism_boost_pack across hybrid AI + Three.js + Post + Islamic safeguards
+  const boostPack = await rpc('tools/call', {
+    name: 'build_realism_boost_pack',
+    arguments: {
+      scene_or_script: 'Abbasid Baghdad mosque courtyard at dusk with scholars reading parchment under brass oil lamps.',
+      target_engine: 'hybrid',
+      quality_preset: 'documentary-cinema',
+    },
+  });
+  assert.equal(boostPack.status, 200);
+  assert.ok(boostPack.text.includes('unifiedAiVideoSpec'));
+  assert.ok(boostPack.text.includes('unifiedThreeJsSpec'));
+  assert.ok(boostPack.text.includes('unifiedPostProductionSpec'));
+  assert.ok(boostPack.text.includes('oil-lamp swap'));
+  assert.ok(boostPack.text.includes('STRICT LANGUAGE RULE'));
 
   const routeBn = await rpc('tools/call', {
     name: 'select_skills_for_script',

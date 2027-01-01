@@ -269,6 +269,34 @@ export const PACKAGED_SKILLS: PackagedSkill[] = [
       failureHandling: 'If a shot involves complex multi-character interaction prone to AI morphing, split it into two simpler shot/reverse-shot 3s clips with an SFX cut.',
     },
   },
+  {
+    id: 'adaptive-character-architect',
+    name: 'Adaptive Character Architect (7-Stage & Polishable)',
+    description:
+      'Builds flexible, polishable historical and documentary characters across 7 life stages (child, teen, young adult, adult, middle-aged, elderly, very elderly) with locked Master Anchor DNA, 3-tier polish passes, and hybrid AI + 2.5D + Three.js + Blender specs.',
+    version: '1.0.0',
+    categoryId: 'character-design',
+    status: 'active',
+    tags: ['character-dna', '7-stage-aging', 'polishable', 'hybrid', 'blender', 'threejs', '2.5d'],
+    dependencies: ['islamic-story-verification-gate'],
+    routingKeywords: [
+      'character', 'child', 'boy', 'girl', 'teen', 'youth', 'young', 'adult', 'middle-aged',
+      'elder', 'elderly', 'old man', 'grandfather', 'aged', 'aging', 'age', 'proportions', 'rig',
+      'turnaround', 'polish', 'শিশু', 'কিশোর', 'তরুণ', 'প্রাপ্তবয়স্ক', 'মধ্যবয়সী', 'বয়স্ক',
+      'বৃদ্ধ', 'অতিবৃদ্ধ', 'চরিত্র', 'ক্যারেক্টার', 'দাদা', 'নানা', 'বয়স', 'طفل', 'شاب', 'شيخ',
+    ],
+    sections: {
+      roleAndExpertise: 'Lead character architect and look-dev supervisor covering AI video prompts, 2.5D cutouts, Three.js LOD characters, and Blender rigs/PBR.',
+      primaryObjective: 'Generate a single parametric Master Identity DNA that ages cleanly across 7 life stages (child 4–11 through very elderly 75+) while applying non-destructive 3-tier polish passes (Draft, Refined, Hero Cinema).',
+      requiredInputs: '- Script or character description (EN/BN/AR)\n- Life stage (child | teen | young_adult | adult | middle_aged | elderly | very_elderly)\n- Build type, role archetype, historical period & region\n- Polish tier (draft | refined | hero_cinema) & optional micro-realism toggles',
+      stepByStepWorkflow: '1. Run Islamic visual safeguard check (hard-block depictions of Prophet Muhammad ﷺ).\n2. Lock Master Anchor Identity DNA (skin undertone, eye spacing, marks, palette).\n3. Apply the target 7-stage age modifier (head-to-body ratio 5.5H–7.5H, spine curve, skin roughness/SSS, voice & gait).\n4. Layer selected polish passes (pores/creases, eye catchlight, cloth weave wear, asymmetry, dust/patina, hands/beard).\n5. Emit 4 synchronized packs: AI turnaround + Wardrobe-Rule I2V, 2.5D cutouts, Three.js LOD/material recipe, and Blender armature/PBR spec (--disable-autoexec).',
+      rulesAndConstraints: '1. Never depict Prophet Muhammad ﷺ visually or invent physical appearance details.\n2. Preserve facial bone ratios & anchor ID when aging the same character.\n3. Always apply the Wardrobe Rule inside I2V motion prompts.\n4. Label every output honestly as spec_only / prompt_only (never claim rendered media exists).',
+      researchRequirements: 'Verify historical textiles, headwear, and era boundaries against Historical Period Guardrails.',
+      outputFormat: 'Unified CharacterDNA JSON/Markdown containing locked traits, costume layers, AI/2.5D/Three.js/Blender packs, and polish checklist.',
+      qualityChecklist: '- Age silhouette reads clearly at thumbnail scale.\n- Zero mixed-century attire bleed.\n- No modern anachronisms or waxy plastic skin terms.\n- Safe Blender flag (--disable-autoexec) included.',
+      failureHandling: 'If historical age-specific garments are uncertain, mark reconstruction explicitly and keep layered silhouettes dignified and restrained.',
+    },
+  },
 ];
 
 export interface SelectedSkillEntry {

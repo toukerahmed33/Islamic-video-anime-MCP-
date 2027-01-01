@@ -192,7 +192,17 @@ export const exportWorkflowResultInput = {
 export const listSkillsInput = {
   category_id: z.string().trim().max(80).optional().describe('Optional skill category filter'),
   status: z.enum(['all', 'active', 'disabled']).default('all'),
-  scope: z.enum(['all', 'core', 'documentary', 'movielook']).default('all').describe('Filter between 10 core, 19 documentary, 21 MovieLook, or all 50 skills'),
+  scope: z
+    .enum(['all', 'core', 'documentary', 'movielook', 'realism'])
+    .default('all')
+    .describe('Filter between 10 core, 19 documentary, 21 MovieLook, 30 advanced realism, or all 80 skills'),
+  phase: z
+    .number()
+    .int()
+    .min(1)
+    .max(6)
+    .optional()
+    .describe('Optional phase filter (1–6) for the 30 advanced realism skills'),
   query: z.string().trim().max(120).optional().describe('Optional keyword search'),
 };
 
@@ -201,7 +211,7 @@ export const getSkillInput = {
     .array(z.string().trim().min(2).max(100))
     .min(1)
     .max(8)
-    .describe('One or more skill IDs from any scope (10 core, 19 documentary, or 21 MovieLook) to fetch FULL instructions'),
+    .describe('One or more skill IDs from any scope (10 core, 19 documentary, 21 MovieLook, or 30 realism) to fetch FULL instructions'),
   format: z.enum(['markdown', 'json']).default('markdown').describe('Return full SKILL.md markdown or structured JSON with recipes/playbooks'),
   include_dependencies: z.boolean().default(true).describe('Automatically include prerequisite dependency skills in topological order'),
 };
@@ -245,7 +255,32 @@ export const buildVideoProductionPackInput = {
     .enum(['auto', 'vertical-9x16', 'documentary', 'city-reconstruction', 'character-design', 'verification-only', 'movielook-reel'])
     .default('auto'),
   target_duration_sec: z.number().int().min(10).max(7_200).default(120),
-  skill_ids: z.array(z.string().trim().min(2).max(100)).max(12).optional().describe('Optional explicit skill IDs from ANY of the 50 skills; omit for automatic selection'),
+  skill_ids: z.array(z.string().trim().min(2).max(100)).max(12).optional().describe('Optional explicit skill IDs from ANY of the 80 skills; omit for automatic selection'),
+  output_language: outputLanguageSchema,
+};
+
+export const buildRealismBoostPackInput = {
+  scene_or_script: z
+    .string()
+    .trim()
+    .min(5)
+    .max(12_000)
+    .describe('Scene description, shot list, or script in any language (single, bilingual, or multilingual)'),
+  target_engine: z
+    .enum(['hybrid', 'ai-video', 'threejs', 'post-production'])
+    .default('hybrid')
+    .describe('Deliverable target: hybrid (all 3), ai-video (Veo/Kling/Runway), threejs (live 3D/GLSL/WebAudio), or post-production (CapCut/DaVinci/audio)'),
+  quality_preset: z
+    .enum(['shorts-fast', 'documentary-cinema', 'feature-max'])
+    .default('documentary-cinema')
+    .describe('Balances depth and speed: shorts-fast (5 skills), documentary-cinema (8 skills), feature-max (10 skills)'),
+  phases: z
+    .array(z.number().int().min(1).max(6))
+    .max(6)
+    .optional()
+    .describe('Optional filter to specific realism phases (1=Skin/Materials, 2=Physics/Smoke, 3=Camera/Continuity, 4=LipSync/Acting, 5=Islamic Arch/Crowds, 6=Audio/ACES/QA)'),
+  max_skills: z.number().int().min(3).max(12).optional(),
+  historical_islamic: z.boolean().optional().describe('Force historical Islamic oil-lamp swaps & era-purity safeguards'),
   output_language: outputLanguageSchema,
 };
 
@@ -464,3 +499,317 @@ export const exportProductionPackageInput = {
   scene_id: z.string().trim().max(40).optional(),
   skill_id: z.string().trim().max(100).optional(),
 };
+
+/* HIWS Motion Studio — Phase 02 Core Production Intelligence (5 Net-New Tool Schemas) */
+
+const motionStudioModeSchema = z.enum(['podcast', '2.5d', '3d', 'hybrid']);
+const motionStudioMusicPolicySchema = z.enum([
+  'no_music',
+  'vocal_only_nasheed',
+  'minimal_acoustic',
+  'ambient_drone',
+]);
+
+export const analyzeProductionScriptInput = {
+  script: z.string().trim().min(10).max(25_000),
+  target_audience: z.string().trim().max(200).optional(),
+  production_mode: z.enum(['auto', 'podcast', '2.5d', '3d', 'hybrid']).default('auto'),
+  output_format: aspectRatioSchema.default('16:9'),
+  music_policy: motionStudioMusicPolicySchema.optional(),
+  output_language: outputLanguageSchema,
+  supplied_sources: z.array(z.string().trim().min(2).max(500)).max(30).optional(),
+  target_duration_sec: z.number().int().min(15).max(7_200).optional(),
+};
+
+export const generateShotSequenceInput = {
+  script: z.string().trim().min(10).max(25_000),
+  production_mode: motionStudioModeSchema.default('hybrid'),
+  output_format: aspectRatioSchema.default('16:9'),
+  period: z.string().trim().max(140).optional(),
+  environment_ids: z.array(z.string().trim().min(2).max(60)).max(20).optional(),
+  character_ids: z.array(z.string().trim().min(2).max(60)).max(20).optional(),
+  target_duration_sec: z.number().int().min(10).max(7_200).optional(),
+  output_language: outputLanguageSchema,
+};
+
+export const createDocumentaryStoryboardInput = {
+  title: z.string().trim().max(140).optional(),
+  script: z.string().trim().min(10).max(25_000),
+  production_mode: motionStudioModeSchema.default('hybrid'),
+  output_format: aspectRatioSchema.default('16:9'),
+  period: z.string().trim().max(140).optional(),
+  target_duration_sec: z.number().int().min(10).max(7_200).optional(),
+  output_language: outputLanguageSchema,
+};
+
+export const generateProductionBlueprintInput = {
+  title: z.string().trim().max(140).optional(),
+  script: z.string().trim().min(10).max(25_000),
+  target_audience: z.string().trim().max(200).optional(),
+  production_mode: z.enum(['auto', 'podcast', '2.5d', '3d', 'hybrid']).default('auto'),
+  output_format: aspectRatioSchema.default('16:9'),
+  period: z.string().trim().max(140).optional(),
+  region: z.string().trim().max(140).optional(),
+  music_policy: motionStudioMusicPolicySchema.optional(),
+  fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).optional(),
+  target_duration_sec: z.number().int().min(10).max(7_200).optional(),
+  output_language: outputLanguageSchema,
+  supplied_sources: z.array(z.string().trim().min(2).max(500)).max(30).optional(),
+};
+
+export const generateProductionTimelineInput = {
+  script: z.string().trim().min(10).max(25_000).optional(),
+  production_mode: motionStudioModeSchema.default('hybrid'),
+  output_format: aspectRatioSchema.default('16:9'),
+  fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).optional(),
+  music_policy: motionStudioMusicPolicySchema.optional(),
+  target_duration_sec: z.number().int().min(10).max(7_200).optional(),
+  period: z.string().trim().max(140).optional(),
+  shots: z
+    .array(
+      z.object({
+        shot_id: z.string().trim().min(2).max(80),
+        scene_id: z.string().trim().min(2).max(80),
+        duration: z.number().min(1).max(600),
+        camera_angle: z.string().trim().max(200).default('Medium shot'),
+        motion_instructions: z.string().trim().max(400).default(''),
+        transition: z.string().trim().max(200).default('Cut'),
+        audio_description: z.string().trim().max(400).optional(),
+      })
+    )
+    .max(120)
+    .optional(),
+};
+
+/* HIWS Motion Studio — Phase 03 Podcast Production Engine (2 Net-New Tool Schemas) */
+
+export const createPodcastEpisodePlanInput = {
+  title: z.string().trim().max(140).optional(),
+  episode_number: z.number().int().min(1).max(10_000).optional(),
+  script: z.string().trim().min(10).max(25_000),
+  host_name: z.string().trim().max(80).optional(),
+  guest_names: z.array(z.string().trim().min(1).max(80)).max(3).optional(),
+  historical_period: z.string().trim().max(140).optional(),
+  output_format: aspectRatioSchema.default('16:9'),
+  fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).optional(),
+  music_policy: motionStudioMusicPolicySchema.optional(),
+  output_language: outputLanguageSchema,
+};
+
+export const generatePodcastVisualLayoutInput = {
+  output_format: aspectRatioSchema.default('16:9'),
+  speaker_count: z.number().int().min(1).max(4).default(2),
+  enable_waveform: z.boolean().default(true),
+  waveform_style: z.enum(['minimal_bars', 'subtle_line', 'centered_mirror']).default('minimal_bars'),
+  enable_lower_thirds: z.boolean().default(true),
+  language_hint: z.string().trim().max(400).optional(),
+};
+
+/* HIWS Motion Studio — Phase 04 2.5D & Realistic 3D Animation Specs (2 Net-New Tool Schemas) */
+
+export const buildParallaxLayerPlanInput = {
+  scene_title: z.string().trim().max(140).optional(),
+  script: z.string().trim().min(10).max(25_000),
+  historical_period: z.string().trim().max(140).optional(),
+  output_format: aspectRatioSchema.default('16:9'),
+  duration_sec: z.number().min(3).max(60).optional(),
+  fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).optional(),
+  camera_motion: z
+    .enum(['push_in', 'pull_out', 'pan_left', 'pan_right', 'crane_drift', 'dolly_zoom_subtle'])
+    .default('push_in'),
+  output_language: outputLanguageSchema,
+};
+
+export const generateBlenderSceneSpecInput = {
+  scene_title: z.string().trim().max(140).optional(),
+  script: z.string().trim().min(10).max(25_000),
+  historical_period: z.string().trim().max(140).optional(),
+  output_format: aspectRatioSchema.default('16:9'),
+  engine: z.enum(['CYCLES', 'EEVEE_NEXT']).default('CYCLES'),
+  duration_sec: z.number().min(2).max(120).optional(),
+  fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).optional(),
+  crowd_density: z.enum(['none', 'sparse', 'moderate', 'dense']).optional(),
+  camera_rig_type: z
+    .enum(['free', 'dolly', 'crane', 'orbit', 'handheld_subtle', 'locked_tripod'])
+    .optional(),
+  output_mode: z.enum(['still_png', 'sequence_exr', 'video_mp4']).default('video_mp4'),
+  samples: z.number().int().min(16).max(512).optional(),
+  output_language: outputLanguageSchema,
+};
+
+/* HIWS Motion Studio — Phase 05 Rendering Orchestration (4 Net-New Tool Schemas) */
+
+export const createRenderJobInput = {
+  project_id: z.string().trim().min(2).max(80).optional(),
+  scene_id: z.string().trim().min(2).max(80).optional(),
+  shot_id: z.string().trim().min(2).max(80).optional(),
+  operation: z.string().trim().min(3).max(80),
+  output_format: aspectRatioSchema.default('16:9'),
+  idempotency_key: z.string().trim().min(3).max(120).optional(),
+  payload: z.record(z.string(), z.unknown()).optional(),
+  input_asset_ids: z.array(z.string().trim().min(2).max(80)).max(32).optional(),
+  webhook_callback_url: z.string().trim().max(500).optional(),
+  user_approved_paid_adapter: z.boolean().default(false),
+  max_attempts: z.number().int().min(1).max(5).optional(),
+  backoff_ms: z.number().int().min(500).max(60_000).optional(),
+  timeout_ms: z.number().int().min(10_000).max(3_600_000).optional(),
+};
+
+export const getRenderJobStatusInput = {
+  job_id: z.string().trim().min(3).max(80),
+};
+
+export const cancelRenderJobInput = {
+  job_id: z.string().trim().min(3).max(80),
+  reason: z.string().trim().max(120).optional(),
+};
+
+export const listRenderAdaptersInput = {
+  include_paid_only: z.boolean().optional(),
+};
+
+/* HIWS Motion Studio — Phase 06 Post Production & Delivery Pipeline (1 Net-New Tool Schema) */
+
+export const assemblePostProductionPackageInput = {
+  project_id: z.string().trim().min(2).max(80).optional(),
+  title: z.string().trim().max(140).optional(),
+  upstream_assets: z
+    .array(
+      z.object({
+        asset_id: z.string().trim().min(2).max(100),
+        kind: z.enum(['video_clip', 'mixed_audio_master', 'voice_track', 'subtitle_track']),
+        execution_state: z.enum([
+          'prompt_only',
+          'spec_only',
+          'queued_for_render',
+          'rendered',
+          'verified_master',
+          'failed',
+        ]),
+        duration_sec: z.number().min(0.1).max(7_200).optional(),
+        checksum_sha256: z.string().trim().max(64).optional(),
+        size_bytes: z.number().int().min(0).optional(),
+      })
+    )
+    .max(200),
+  delivery_formats: z.array(aspectRatioSchema).min(1).max(3).optional(),
+  target_lufs: z.union([z.literal(-14), z.literal(-16)]).default(-16),
+  fps: z.union([z.literal(24), z.literal(25), z.literal(30), z.literal(60)]).optional(),
+  burn_subtitles: z.boolean().default(false),
+  extract_waveform: z.boolean().default(false),
+  generate_thumbnail: z.boolean().default(true),
+  rtl_subtitles: z.boolean().default(false),
+  preview_spec_only: z.boolean().default(false),
+};
+
+/* HIWS Motion Studio — Phase 07 End-to-End Quality Control Gates (1 Net-New Tool Schema) */
+
+export const runProductionQcGateInput = {
+  project_id: z.string().trim().min(2).max(80).optional(),
+  title: z.string().trim().max(140).optional(),
+  stage: z.enum(['VALIDATING', 'QUALITY_CHECK']).default('VALIDATING'),
+  period: z.string().trim().max(120).optional(),
+  script: z.string().trim().max(12_000).optional(),
+  dialogue: z.string().trim().max(8_000).optional(),
+  artistic_reconstruction_labeled: z.boolean().default(true),
+  dramatized_dialogue_labeled: z.boolean().default(true),
+  known_character_ids: z.array(z.string().trim().min(1).max(80)).max(200).optional(),
+  known_environment_ids: z.array(z.string().trim().min(1).max(80)).max(200).optional(),
+  shots: z
+    .array(
+      z.object({
+        shot_id: z.string().trim().min(1).max(80),
+        scene_id: z.string().trim().min(1).max(80).optional(),
+        duration_sec: z.number(),
+        character_ids: z.array(z.string().trim().min(1).max(80)).max(50).optional(),
+        environment_id: z.string().trim().min(1).max(80).optional(),
+        visual_description: z.string().max(1_500).optional(),
+        generation_prompt: z.string().max(2_000).optional(),
+      })
+    )
+    .max(300)
+    .optional(),
+  assets: z
+    .array(
+      z.object({
+        asset_id: z.string().trim().min(1).max(120),
+        kind: z.enum(['video_clip', 'mixed_audio_master', 'voice_track', 'subtitle_track', 'final_master']),
+        execution_state: z.enum([
+          'prompt_only',
+          'spec_only',
+          'queued_for_render',
+          'rendered',
+          'verified_master',
+          'failed',
+        ]),
+        size_bytes: z.number().int().min(0).optional(),
+        checksum_sha256: z.string().trim().max(128).optional(),
+      })
+    )
+    .max(300)
+    .optional(),
+  audio_metrics: z
+    .object({
+      target_lufs: z.union([z.literal(-14), z.literal(-16)]).optional(),
+      integrated_lufs: z.number().min(-70).max(10).optional(),
+      true_peak_dbtp: z.number().min(-70).max(20).optional(),
+    })
+    .optional(),
+  subtitle_cues: z
+    .array(
+      z.object({
+        cue_id: z.string().trim().min(1).max(60),
+        start_sec: z.number().min(0),
+        end_sec: z.number().min(0),
+        text: z.string().max(500),
+      })
+    )
+    .max(500)
+    .optional(),
+  expected_duration_sec: z.number().min(0.1).max(14_400).optional(),
+};
+
+/* Adaptive Character Architect (1 Net-New Tool Schema) */
+
+export const buildAdaptiveCharacterSpecInput = {
+  name: z.string().trim().min(1).max(80).optional(),
+  script: z.string().trim().max(12_000).optional(),
+  age_stage: z
+    .enum(['child', 'teen', 'young_adult', 'adult', 'middle_aged', 'elderly', 'very_elderly'])
+    .default('adult'),
+  build_type: z.enum(['slender', 'average', 'broad', 'sturdy']).optional(),
+  role_archetype: z
+    .enum(['commoner', 'artisan', 'scholar', 'merchant', 'official', 'traveler', 'custom'])
+    .optional(),
+  style_preset: z
+    .enum(['photorealistic_documentary', 'stylized_3d', 'painterly_25d'])
+    .optional(),
+  polish_tier: z.enum(['draft', 'refined', 'hero_cinema']).optional(),
+  enabled_polish_passes: z
+    .array(
+      z.enum([
+        'skin_pores_wrinkles',
+        'eye_moisture_catchlight',
+        'cloth_weave_wear',
+        'natural_asymmetry',
+        'historical_weathering',
+        'hand_beard_detail',
+      ])
+    )
+    .max(6)
+    .optional(),
+  historical_period: z.string().trim().max(100).optional(),
+  region: z.string().trim().max(100).optional(),
+  skin_tone: z.string().trim().max(80).optional(),
+  eye_color: z.string().trim().max(60).optional(),
+  distinctive_traits: z.string().trim().max(160).optional(),
+  custom_costume_note: z.string().trim().max(160).optional(),
+  output_format: aspectRatioSchema.optional(),
+  output_language: outputLanguageSchema,
+  existing_anchor_id: z.string().trim().max(80).optional(),
+};
+
+
+
+
+
