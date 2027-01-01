@@ -8,14 +8,9 @@
 import { z } from 'zod';
 import {
   DOCUMENTARY_SKILLS,
-  findDocumentarySkill,
   renderDocumentarySkillMarkdown,
 } from './documentarySkills';
-import {
-  MOVIELOOK_SKILLS,
-  findMovielookSkill,
-  renderMovielookSkillMarkdown,
-} from './movielookSkills';
+import { getUnifiedSkill, suggestSimilarSkillIds } from './skillRegistry';
 import {
   DOCUMENTARY_SCHEMA_VERSION,
   buildAdvancedSceneBreakdown,
@@ -85,34 +80,24 @@ export function exportDocumentaryProductionPackage(input: {
   validated: boolean;
   content: string;
 } {
-  // Fast path: export single SKILL.md (documentary or MovieLook) or bundle of documentary SKILL.md files
+  // Fast path: export single SKILL.md (any of 50 skills) or bundle of documentary SKILL.md files
   if (input.format === 'skill-md') {
     if (input.skillId) {
-      const skill = findDocumentarySkill(input.skillId);
-      if (skill) {
+      const unified = getUnifiedSkill(input.skillId);
+      if (unified) {
         return {
           ok: true,
           format: input.format,
           mimeType: 'text/markdown',
           schema_version: DOCUMENTARY_SCHEMA_VERSION,
           validated: true,
-          content: renderDocumentarySkillMarkdown(skill),
+          content: unified.markdown,
         };
       }
-      const mlSkill = findMovielookSkill(input.skillId);
-      if (mlSkill) {
-        return {
-          ok: true,
-          format: input.format,
-          mimeType: 'text/markdown',
-          schema_version: DOCUMENTARY_SCHEMA_VERSION,
-          validated: true,
-          content: renderMovielookSkillMarkdown(mlSkill),
-        };
-      }
+      const suggestions = suggestSimilarSkillIds(input.skillId);
       return {
         ok: false,
-        error: `Unknown skillId "${sanitizeText(input.skillId, 80)}". Available documentary: ${DOCUMENTARY_SKILLS.map((s) => s.id).join(', ')}. Available MovieLook: ${MOVIELOOK_SKILLS.map((s) => s.id).join(', ')}.`,
+        error: `Unknown skillId "${sanitizeText(input.skillId, 80)}".${suggestions.length > 0 ? ` Did you mean: ${suggestions.join(', ')}?` : ''} Call list_skills to inspect all 50 valid IDs.`,
         format: input.format,
         mimeType: 'text/markdown',
         schema_version: DOCUMENTARY_SCHEMA_VERSION,

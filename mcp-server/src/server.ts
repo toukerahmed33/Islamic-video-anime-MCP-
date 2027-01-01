@@ -175,19 +175,31 @@ export const AUTO_SKILL_ROUTER_TOOL_CATALOG: McpToolCatalogEntry[] = [
   {
     name: 'list_skills',
     category: 'Auto Skill Router',
-    description: 'List all 50 packaged HIWS skills (10 core + 19 documentary + 21 MovieLook) with categories, tags, status, scope, and dependencies.',
+    description: 'Lightweight metadata index for all 50 HIWS skills (10 core + 19 documentary + 21 MovieLook). Always follow with get_skill, build_movielook_pack, or build_video_production_pack to read FULL instructions.',
     classification: 'Built-in reference',
+  },
+  {
+    name: 'get_skill',
+    category: 'Auto Skill Router',
+    description: 'Fetch FULL executable instructions (SKILL.md or structured JSON) for 1–8 skills across all 50 skills, including Three.js/GLSL code recipes, defaultParams, playbooks, anti-patterns, and Bengali examples.',
+    classification: 'Built-in reference',
+  },
+  {
+    name: 'build_movielook_pack',
+    category: 'Auto Skill Router',
+    description: 'Build a unified 10-term MovieLook Three.js production pack (scene + camera + smooth-motion + color-post + optional sound) with HTML starter skeleton, shader recipes, oil-lamp safeguard swap, and automatic language-matched reel script.',
+    classification: 'Rule-based planner',
   },
   {
     name: 'select_skills_for_script',
     category: 'Auto Skill Router',
-    description: 'Automatically choose the best HIWS skills in prerequisite DAG order for an English or Bengali script/prompt.',
+    description: 'Automatically choose the best skills across ALL 50 HIWS skills in prerequisite DAG order for an English or Bengali script, prompt, or MovieLook build.',
     classification: 'Rule-based planner',
   },
   {
     name: 'build_video_production_pack',
     category: 'Auto Skill Router',
-    description: 'Assemble the ordered full 9-section skill instruction pack, workflow steps, and Android AI video checklist.',
+    description: 'Assemble an ordered FULL-instruction pack from ANY of the 50 HIWS skills with workflow steps, code recipes/playbooks, and Android AI video checklist.',
     classification: 'Rule-based planner',
   },
 ];
@@ -288,7 +300,7 @@ export function createHiwsMcpServer(options?: CreateHiwsMcpServerOptions): McpSe
       resources: {},
       prompts: {},
     },
-    instructions: `${STORAGE_BOUNDARY_NOTICE} Never depict Prophet Muhammad ﷺ, never fabricate citations/hadith gradings/ijma, and explicitly mark artistic reconstructions.`,
+    instructions: `${STORAGE_BOUNDARY_NOTICE} IMPORTANT: list_skills returns short descriptions ONLY. Before writing code, prompts, or scripts using any HIWS skill, ALWAYS call get_skill (for 1–8 specific skills), build_movielook_pack (for MovieLook Three.js 10-term scenes), or build_video_production_pack (for full multi-skill packs) to load FULL executable instructions. AUTOMATIC LANGUAGE POLICY (universal across ALL languages): If the user's script/prompt is in a single language (English, Bengali, Arabic, Hindi, Urdu, Persian, Spanish, French, etc.), respond, narrate, and write reel scripts strictly in THAT language ONLY — never add unrequested translations. If the user provides or explicitly requests two or more languages together (e.g. Bengali and English, Arabic and English), output ALL requested languages together cleanly separated under clear labels. Keep programming code, JSON keys, skill IDs, and Three.js/GLSL syntax in valid English. Always obey outputLanguagePolicy.assistantDirective when returned by a tool. Never depict Prophet Muhammad ﷺ, never fabricate citations/hadith gradings/ijma, and explicitly mark artistic reconstructions.`,
   });
 
   registerHistoricalTools(server);

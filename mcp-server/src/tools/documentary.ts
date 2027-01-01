@@ -367,14 +367,15 @@ export function registerDocumentaryTools(server: McpServer): void {
         'Generate documentary narration pacing, voice tone direction, dramatized dialogue labeling rules, pronunciation cues, and multi-language subtitle planning (EN/BN/AR).',
       inputSchema: generateNarrationAndDialogueInput,
     },
-    async ({ script, languages, tone }) => {
-      const result = buildNarrationAndDialogue({ script, languages, tone });
+    async ({ script, languages, output_language, tone }) => {
+      const result = buildNarrationAndDialogue({ script, languages, outputLanguage: output_language, tone });
       if (result.blocked) {
         return formatToolError(result.blockReason ?? 'Blocked by HIWS safeguard.');
       }
       return formatToolJson({
         storageBoundary: STORAGE_BOUNDARY_NOTICE,
         ...result,
+        assistantOutputInstruction: result.output_language_policy?.assistantDirective,
       });
     }
   );
@@ -386,7 +387,7 @@ export function registerDocumentaryTools(server: McpServer): void {
         'Build a contiguous timecoded editing timeline (EDL-style plan) with shot durations, motivated transitions, 4-track audio layout, subtitle track, color grade spec, and 16:9 / 9:16 / 1:1 export settings.',
       inputSchema: generateEditingTimelineInput,
     },
-    async ({ script, scenes, target_duration_sec, aspect_ratio, frame_rate }) => {
+    async ({ script, scenes, target_duration_sec, languages, output_language, aspect_ratio, frame_rate }) => {
       let targetScenes = scenes;
       if (!targetScenes || targetScenes.length === 0) {
         if (!script) {
@@ -407,6 +408,9 @@ export function registerDocumentaryTools(server: McpServer): void {
         storageBoundary: STORAGE_BOUNDARY_NOTICE,
         ...buildEditingTimeline({
           scenes: targetScenes,
+          script,
+          languages,
+          outputLanguage: output_language,
           aspectRatio: aspect_ratio,
           frameRate: frame_rate,
         }),

@@ -16,6 +16,13 @@ import {
   MOVIELOOK_SKILLS,
   renderMovielookSkillMarkdown,
 } from '../src/utils/movielookSkills';
+import { getMovielookTermRecipe } from '../src/utils/movielookBlueprints';
+import {
+  buildMovielookScenePack,
+  getAllUnifiedSkills,
+  selectSkillsAcrossAll50,
+} from '../src/utils/skillRegistry';
+import { resolveLanguagePolicy } from '../src/utils/languagePolicy';
 import {
   PACKAGED_WORKFLOWS,
   validatePackagedWorkflowSteps,
@@ -27,6 +34,8 @@ import {
 } from '../src/utils/scriptIntelligence';
 import {
   buildAdvancedSceneBreakdown,
+  buildEditingTimeline,
+  buildNarrationAndDialogue,
   createCharacterBible,
   createEnvironmentBible,
   runDocumentaryQualityCheck,
@@ -309,27 +318,53 @@ test('MCP server exposes all 16 net-new documentary tools, backward-compatible s
   assert.ok(mlPlanRead.text.includes('Prompt 1: Build'));
   assert.ok(mlPlanRead.text.includes('Prompt 4: Reel script'));
 
-  // Verify every MovieLook skill has exactly 10 numbered terms & valid SKILL.md frontmatter
+  // Verify every MovieLook skill has exactly 10 numbered terms, deep recipes & valid SKILL.md frontmatter
   assert.equal(MOVIELOOK_SKILLS.length, 21);
   const mlIds = new Set<string>();
   for (const sk of MOVIELOOK_SKILLS) {
     assert.ok(!mlIds.has(sk.id), `Duplicate MovieLook id ${sk.id}`);
     mlIds.add(sk.id);
     assert.equal(sk.terms.length, 10, `${sk.id} must have exactly 10 terms`);
-    sk.terms.forEach((t, idx) => assert.equal(t.number, idx + 1));
+    sk.terms.forEach((t, idx) => {
+      assert.equal(t.number, idx + 1);
+      const rec = getMovielookTermRecipe(sk.id, t.number);
+      assert.ok(rec, `Missing recipe for ${sk.id} #${t.number}`);
+      assert.ok(rec!.threeJsSnippet.length > 10);
+      assert.ok(rec!.banglaNarrationLine.length > 5);
+    });
     const md = renderMovielookSkillMarkdown(sk);
     assert.ok(md.startsWith('---\n'));
     assert.ok(md.includes(`name: ${sk.id}`));
-    assert.ok(md.includes('## Terms'));
+    assert.ok(md.includes('## Code Recipes, Toggle Checks & Anti-Patterns'));
+    assert.ok(md.includes('Single-HTML Three.js Starter Skeleton'));
   }
 
-  // Test MovieLook skill-md export via export_production_package
+  // Verify all 50 unified skills are unique, active, and deeply instructional
+  const unified = getAllUnifiedSkills();
+  assert.equal(unified.length, 50);
+  const unifiedIds = new Set<string>();
+  for (const sk of unified) {
+    assert.ok(!unifiedIds.has(sk.id), `Duplicate unified id ${sk.id}`);
+    unifiedIds.add(sk.id);
+    assert.equal(sk.status, 'active', `Expected ${sk.id} to be active`);
+    assert.ok(sk.markdown.length > 500, `${sk.id} markdown too short (${sk.markdown.length})`);
+  }
+
+  // Test core & MovieLook skill-md export via export_production_package
   const mlExp = await rpc('tools/call', {
     name: 'export_production_package',
     arguments: { format: 'skill-md', skill_id: 'movielook-ocean' },
   });
   assert.equal(mlExp.status, 200);
   assert.ok(mlExp.text.includes('name: movielook-ocean'));
+  assert.ok(mlExp.text.includes('Code / Shader Recipe'));
+
+  const coreExp = await rpc('tools/call', {
+    name: 'export_production_package',
+    arguments: { format: 'skill-md', skill_id: 'documentary-audio-layering' },
+  });
+  assert.equal(coreExp.status, 200);
+  assert.ok(coreExp.text.includes('Execution Prompt Template'));
 
   // Test Bengali Voice & Pronunciation Direction SKILL.md resource and narration output
   const bnSkillRead = await rpc('resources/read', { uri: 'hiws://skills/bengali-voice-and-pronunciation-direction' });
@@ -370,3 +405,123 @@ test('MCP server exposes all 16 net-new documentary tools, backward-compatible s
   assert.equal(editRes.status, 200);
   assert.ok(editRes.text.includes('1080x1080'));
 });
+
+test('automatic language policy matches single, bilingual, and multilingual inputs strictly across all languages', () => {
+  // 1. Pure English -> English ONLY
+  const enPolicy = resolveLanguagePolicy('Create a calm historical documentary about Abbasid Baghdad canal libraries.');
+  assert.equal(enPolicy.mode, 'single');
+  assert.deepEqual(enPolicy.outputLanguages, ['en']);
+  assert.ok(enPolicy.assistantDirective.includes('English [en] ONLY'));
+
+  const enNarration = buildNarrationAndDialogue({ script: SAMPLE_SCRIPT });
+  assert.equal(enNarration.blocked, false);
+  assert.deepEqual(enNarration.subtitle_plan?.languages, ['en']);
+  assert.ok(!('bengali_voice_direction' in enNarration));
+
+  const enMl = buildMovielookScenePack({ scene: 'Rainy desert caravan courtyard at dusk' });
+  assert.equal(enMl.blocked, false);
+  assert.deepEqual(enMl.outputLanguagePolicy.outputLanguages, ['en']);
+  assert.ok(!('banglaReelScript' in enMl));
+  assert.ok(enMl.reelScript.some((line) => line.includes('Plain build to movie scene')));
+  assert.ok(!('banglaNarrationLine' in enMl.tenTerms[0]));
+
+  const enRoute = selectSkillsAcrossAll50({ scriptOrPrompt: 'Create a 90s vertical 9:16 story about an honest judge in Basra.' });
+  assert.ok(!enRoute.selectedSkills.some((s) => s.id === 'bengali-voice-and-pronunciation-direction'));
+
+  // 2. Pure Bengali (even with technical tokens 3D, 9:16, Three.js, MP4) -> Bengali ONLY
+  const bnScript = 'আব্বাসীয় যুগে বাগদাদের খালপাড়ে একটি 9:16 3D Three.js রিল তৈরি করুন যেখানে রাতে পিতলের প্রদীপ জ্বলবে।';
+  const bnPolicy = resolveLanguagePolicy(bnScript);
+  assert.equal(bnPolicy.mode, 'single');
+  assert.deepEqual(bnPolicy.outputLanguages, ['bn']);
+
+  const bnNarration = buildNarrationAndDialogue({ script: bnScript });
+  assert.equal(bnNarration.blocked, false);
+  assert.deepEqual(bnNarration.subtitle_plan?.languages, ['bn']);
+  assert.ok('bengali_voice_direction' in bnNarration);
+
+  const bnTimeline = buildEditingTimeline({
+    script: bnScript,
+    scenes: [{ scene_id: 'SC-01', scene_title: 'বাগদাদ রাত', estimated_duration: 12 }],
+  });
+  assert.deepEqual(bnTimeline.subtitle_track.languages, ['bn']);
+
+  const bnMl = buildMovielookScenePack({ scene: bnScript });
+  assert.equal(bnMl.blocked, false);
+  assert.deepEqual(bnMl.outputLanguagePolicy.outputLanguages, ['bn']);
+  assert.ok('banglaReelScript' in bnMl);
+  assert.ok(!('en' in bnMl.reelScriptByLanguage));
+  assert.ok(!('englishNarrationLine' in bnMl.tenTerms[0]));
+
+  const bnRoute = selectSkillsAcrossAll50({ scriptOrPrompt: bnScript });
+  assert.ok(bnRoute.selectedSkills.some((s) => s.id === 'bengali-voice-and-pronunciation-direction'));
+
+  // 3. Mixed Bengali + English -> BOTH together
+  const mixedText = 'This documentary explores Abbasid Baghdad. আব্বাসীয় যুগে বাগদাদের গ্রন্থাগার ও পণ্ডিতদের অবদান এখানে তুলে ধরা হয়েছে।';
+  const mixedPolicy = resolveLanguagePolicy(mixedText);
+  assert.equal(mixedPolicy.mode, 'bilingual');
+  assert.ok(mixedPolicy.outputLanguages.includes('en'));
+  assert.ok(mixedPolicy.outputLanguages.includes('bn'));
+
+  const mixedMl = buildMovielookScenePack({ scene: mixedText });
+  assert.equal(mixedMl.blocked, false);
+  assert.ok('en' in mixedMl.reelScriptByLanguage);
+  assert.ok('bn' in mixedMl.reelScriptByLanguage);
+  assert.ok('banglaReelScript' in mixedMl);
+
+  // 4. Explicit bilingual instructions (English & Bengali prompts)
+  const explicitEnBn1 = resolveLanguagePolicy('Write a documentary script in both English and Bengali about Cordoba libraries.');
+  assert.equal(explicitEnBn1.mode, 'bilingual');
+  assert.deepEqual(explicitEnBn1.outputLanguages, ['en', 'bn']);
+
+  const explicitEnBn2 = resolveLanguagePolicy('বাগদাদের ইতিহাস নিয়ে বাংলা এবং ইংরেজি দুটোতেই স্ক্রিপ্ট দাও।');
+  assert.equal(explicitEnBn2.mode, 'bilingual');
+  assert.ok(explicitEnBn2.outputLanguages.includes('bn'));
+  assert.ok(explicitEnBn2.outputLanguages.includes('en'));
+
+  // 5. Explicit single-language override ("only in English" even with Bengali text)
+  const onlyEn = resolveLanguagePolicy('বাগদাদের পণ্ডিতদের নিয়ে একটি ভিডিও বানাও, only in English.');
+  assert.equal(onlyEn.mode, 'single');
+  assert.deepEqual(onlyEn.outputLanguages, ['en']);
+  assert.equal(onlyEn.onlyRestrictionApplied, true);
+
+  // 6. Other world languages follow the EXACT same automatic rule
+  const arPolicy = resolveLanguagePolicy('في بغداد العباسية كان العلماء يترجمون المخطوطات تحت أضواء القناديل النحاسية.');
+  assert.equal(arPolicy.mode, 'single');
+  assert.deepEqual(arPolicy.outputLanguages, ['ar']);
+
+  const arMl = buildMovielookScenePack({ scene: 'بغداد في الليل مع المطر والقناديل' });
+  assert.equal(arMl.blocked, false);
+  assert.deepEqual(arMl.outputLanguagePolicy.outputLanguages, ['ar']);
+  assert.ok(!('banglaReelScript' in arMl));
+  assert.ok('ar' in arMl.reelScriptByLanguage);
+
+  const hiPolicy = resolveLanguagePolicy('बगदाद के पुराने पुस्तकालय में रात के समय विद्वान पांडुलिपियाँ पढ़ रहे हैं।');
+  assert.equal(hiPolicy.mode, 'single');
+  assert.deepEqual(hiPolicy.outputLanguages, ['hi']);
+
+  const urPolicy = resolveLanguagePolicy('بغداد کی پرانی لائبریری میں عالم رات کے وقت کتابیں پڑھ رہے ہیں۔');
+  assert.equal(urPolicy.mode, 'single');
+  assert.deepEqual(urPolicy.outputLanguages, ['ur']);
+
+  const faPolicy = resolveLanguagePolicy('در کتابخانه قدیمی بغداد، دانشمندان در شب با چراغ‌های روغنی کار می‌کردند.');
+  assert.equal(faPolicy.mode, 'single');
+  assert.deepEqual(faPolicy.outputLanguages, ['fa']);
+
+  const esPolicy = resolveLanguagePolicy('Una escena nocturna sobre la ciudad histórica de Córdoba con lluvia y lámparas.');
+  assert.equal(esPolicy.mode, 'single');
+  assert.deepEqual(esPolicy.outputLanguages, ['es']);
+
+  const frPolicy = resolveLanguagePolicy('Une scène nocturne dans une bibliothèque historique de Bagdad avec la lumière dorée.');
+  assert.equal(frPolicy.mode, 'single');
+  assert.deepEqual(frPolicy.outputLanguages, ['fr']);
+
+  const arEnPolicy = resolveLanguagePolicy('Explain this historical scene in Arabic and English together.');
+  assert.equal(arEnPolicy.mode, 'bilingual');
+  assert.deepEqual(arEnPolicy.outputLanguages, ['ar', 'en']);
+
+  // 7. Explicit output_language parameter override
+  const overridePolicy = resolveLanguagePolicy('Abbasid Baghdad dusk courtyard', undefined, 'bn+ar');
+  assert.equal(overridePolicy.mode, 'bilingual');
+  assert.deepEqual(overridePolicy.outputLanguages, ['bn', 'ar']);
+});
+

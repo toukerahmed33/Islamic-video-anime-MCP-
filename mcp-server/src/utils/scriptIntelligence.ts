@@ -4,6 +4,10 @@
  * Pure deterministic, zero `node:*` imports (Cloudflare Workers compatible).
  * Understands English and Bengali documentary scripts before any scene generation.
  */
+import {
+  resolveLanguagePolicy,
+  type LanguagePolicyResult,
+} from './languagePolicy';
 import { checkIslamicAndHistoricalSafeguards, sanitizeText } from './safeguards';
 
 export type ProductionMode = '2.5d-parallax' | 'realistic-3d' | 'hybrid';
@@ -16,6 +20,11 @@ export type ClaimClassification =
 
 export interface ScriptAnalysisResult {
   language: 'en' | 'bn' | 'mixed';
+  primaryLanguageCode: string;
+  primaryLanguageName: string;
+  detectedLanguages: string[];
+  outputLanguages: string[];
+  outputLanguagePolicy: LanguagePolicyResult;
   wordCount: number;
   estimatedReadingDurationSec: number;
   subjectSummary: string;
@@ -94,14 +103,7 @@ export const ELEVEN_STAGE_PIPELINE = [
 ] as const;
 
 export function detectLanguage(text: string): 'en' | 'bn' | 'mixed' {
-  const bnChars = (text.match(/[\u0980-\u09FF]/g) ?? []).length;
-  const enChars = (text.match(/[A-Za-z]/g) ?? []).length;
-  if (bnChars > 0 && enChars > 0) {
-    const ratio = bnChars / (bnChars + enChars);
-    if (ratio > 0.15 && ratio < 0.85) return 'mixed';
-    return ratio >= 0.85 ? 'bn' : 'en';
-  }
-  return bnChars > 0 ? 'bn' : 'en';
+  return resolveLanguagePolicy(text).scriptLanguageCompat;
 }
 
 export function splitParagraphs(text: string): string[] {
@@ -189,10 +191,11 @@ export function analyzeDocumentaryScript(input: {
   aspectRatio?: AspectRatio;
 }): ScriptAnalysisResult {
   const clean = sanitizeText(input.script, 25_000);
-  const language = detectLanguage(clean);
+  const outputLanguagePolicy = resolveLanguagePolicy(clean);
+  const language = outputLanguagePolicy.scriptLanguageCompat;
   const wordCount = countWords(clean);
-  // Documentary narration averages ~130 WPM (EN) / ~115 WPM (BN)
-  const wpm = language === 'bn' ? 115 : 130;
+  // Documentary narration averages vary by language (e.g. EN ~130 WPM, BN ~115 WPM, AR ~110 WPM)
+  const wpm = outputLanguagePolicy.targetWpm;
   const estimatedReadingDurationSec = Math.max(15, Math.round((wordCount / wpm) * 60));
 
   const { period, region, warnings: periodWarnings } = inferPeriodAndRegion(clean);
@@ -235,6 +238,11 @@ export function analyzeDocumentaryScript(input: {
 
   return {
     language,
+    primaryLanguageCode: outputLanguagePolicy.primaryLanguage,
+    primaryLanguageName: outputLanguagePolicy.primaryLanguageName,
+    detectedLanguages: outputLanguagePolicy.detectedLanguages,
+    outputLanguages: outputLanguagePolicy.outputLanguages,
+    outputLanguagePolicy,
     wordCount,
     estimatedReadingDurationSec,
     subjectSummary: firstSentence,

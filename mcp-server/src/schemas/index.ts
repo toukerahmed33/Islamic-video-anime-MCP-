@@ -196,25 +196,57 @@ export const listSkillsInput = {
   query: z.string().trim().max(120).optional().describe('Optional keyword search'),
 };
 
+export const getSkillInput = {
+  skill_ids: z
+    .array(z.string().trim().min(2).max(100))
+    .min(1)
+    .max(8)
+    .describe('One or more skill IDs from any scope (10 core, 19 documentary, or 21 MovieLook) to fetch FULL instructions'),
+  format: z.enum(['markdown', 'json']).default('markdown').describe('Return full SKILL.md markdown or structured JSON with recipes/playbooks'),
+  include_dependencies: z.boolean().default(true).describe('Automatically include prerequisite dependency skills in topological order'),
+};
+
+const outputLanguageSchema = z
+  .string()
+  .trim()
+  .max(60)
+  .default('auto')
+  .describe(
+    'Output language mode: "auto" (match input language(s) strictly — single language returns only that language, bilingual/mixed returns all together), or explicit ISO code(s) like "en", "bn", "ar", "hi", "en+bn", "ar,en"'
+  );
+
+export const buildMovielookPackInput = {
+  scene: z.string().trim().min(3).max(4_000).describe('Scene description in any language (e.g. English, Bengali, Arabic, Hindi, or mixed bilingual)'),
+  scene_skill: z.string().trim().min(2).max(80).optional().describe('Optional explicit MovieLook scene skill ID (e.g. movielook-ocean, movielook-desert, movielook-cozy-interior)'),
+  duration_sec: z.number().int().min(20).max(120).default(40),
+  aspect_ratio: z.enum(['9:16', '16:9', '1:1']).default('9:16'),
+  include_sound: z.boolean().default(true).describe('Include movielook-sound WebAudio ambient bed recipe as step 10/10'),
+  historical_islamic: z.boolean().optional().describe('Force brass oil-lamp glow swaps instead of neon/cyberpunk terms'),
+  cta_keyword: z.string().trim().max(40).optional().describe('ALL CAPS comment keyword for reel script CTA'),
+  output_language: outputLanguageSchema,
+};
+
 export const selectSkillsForScriptInput = {
-  script_or_prompt: z.string().trim().min(5).max(20_000).describe('User script, premise, or prompt in English or Bengali'),
+  script_or_prompt: z.string().trim().min(5).max(20_000).describe('User script, premise, or prompt in any language or mixed languages'),
   target_format: z
-    .enum(['auto', 'vertical-9x16', 'documentary', 'city-reconstruction', 'character-design', 'verification-only'])
+    .enum(['auto', 'vertical-9x16', 'documentary', 'city-reconstruction', 'character-design', 'verification-only', 'movielook-reel'])
     .default('auto'),
   target_duration_sec: z.number().int().min(10).max(7_200).optional().describe('Target video duration in seconds'),
-  max_skills: z.number().int().min(1).max(8).default(6),
+  max_skills: z.number().int().min(1).max(12).default(6),
+  output_language: outputLanguageSchema,
 };
 
 export const buildVideoProductionPackInput = {
-  script_or_prompt: z.string().trim().min(5).max(20_000).describe('User script, premise, or prompt in English or Bengali'),
+  script_or_prompt: z.string().trim().min(5).max(20_000).describe('User script, premise, or prompt in any language or mixed languages'),
   title: z.string().trim().max(160).optional(),
   period: z.string().trim().max(140).optional(),
   style_mode: z.enum(['Stylized Folklore', 'Strict Period-Locked']).default('Stylized Folklore'),
   target_format: z
-    .enum(['auto', 'vertical-9x16', 'documentary', 'city-reconstruction', 'character-design', 'verification-only'])
+    .enum(['auto', 'vertical-9x16', 'documentary', 'city-reconstruction', 'character-design', 'verification-only', 'movielook-reel'])
     .default('auto'),
   target_duration_sec: z.number().int().min(10).max(7_200).default(120),
-  skill_ids: z.array(z.string().trim().min(2).max(100)).max(8).optional().describe('Optional explicit skill IDs; omit for automatic selection'),
+  skill_ids: z.array(z.string().trim().min(2).max(100)).max(12).optional().describe('Optional explicit skill IDs from ANY of the 50 skills; omit for automatic selection'),
+  output_language: outputLanguageSchema,
 };
 
 /* Advanced Documentary Animation Skills Engine (16 Net-New Tool Schemas) */
@@ -341,6 +373,7 @@ export const generateMusicDirectionInput = {
 export const generateNarrationAndDialogueInput = {
   script: z.string().trim().min(10).max(25_000),
   languages: z.array(z.string().trim().min(2).max(16)).max(10).optional(),
+  output_language: outputLanguageSchema,
   tone: z.string().trim().max(200).optional(),
 };
 
@@ -369,6 +402,8 @@ export const generateEditingTimelineInput = {
     .max(40)
     .optional(),
   target_duration_sec: z.number().int().min(10).max(7_200).optional(),
+  languages: z.array(z.string().trim().min(2).max(16)).max(10).optional(),
+  output_language: outputLanguageSchema,
   aspect_ratio: aspectRatioSchema.default('16:9'),
   frame_rate: z.union([z.literal(24), z.literal(25), z.literal(30)]).optional(),
 };

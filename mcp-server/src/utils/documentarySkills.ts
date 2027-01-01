@@ -12,6 +12,7 @@
  * - quality checklist and concrete example usage
  * - deterministic exportable SKILL.md generator
  */
+import { DOCUMENTARY_SKILL_PLAYBOOKS } from './documentaryPlaybooks';
 
 export type DocumentarySkillGroup =
   | 'Script Intelligence'
@@ -950,11 +951,20 @@ export function validateDocumentarySkillGraph(): {
   return { valid: errors.length === 0, errors, orderedIds };
 }
 
+export function getEnrichedDocumentarySkill(skill: DocumentarySkillDefinition) {
+  return {
+    ...skill,
+    playbook: DOCUMENTARY_SKILL_PLAYBOOKS[skill.id] ?? null,
+  };
+}
+
 /**
- * Renders any DocumentarySkillDefinition into an exportable SKILL.md document
- * with valid YAML frontmatter.
+ * Renders any DocumentarySkillDefinition into a full instructional SKILL.md
+ * document with valid YAML frontmatter, execution template, defaults,
+ * anti-patterns, failure recovery, and Bengali worked example.
  */
 export function renderDocumentarySkillMarkdown(skill: DocumentarySkillDefinition): string {
+  const playbook = DOCUMENTARY_SKILL_PLAYBOOKS[skill.id];
   const lines: string[] = [
     '---',
     `name: ${skill.id}`,
@@ -971,6 +981,20 @@ export function renderDocumentarySkillMarkdown(skill: DocumentarySkillDefinition
     '## Purpose & Instructions',
     skill.instructions,
     '',
+  ];
+
+  if (playbook) {
+    lines.push(
+      '## Execution Prompt Template (Follow Directly)',
+      playbook.executionPromptTemplate,
+      '',
+      '## Default Parameters & Guardrails',
+      ...Object.entries(playbook.defaultParameters).map(([k, v]) => `- \`${k}\`: ${v}`),
+      '',
+    );
+  }
+
+  lines.push(
     '## Workflow',
     ...skill.workflow.map((step, i) => `${i + 1}. ${step}`),
     '',
@@ -989,15 +1013,34 @@ export function renderDocumentarySkillMarkdown(skill: DocumentarySkillDefinition
     '## Quality Checklist',
     ...skill.qualityChecklist.map((c) => `- [ ] ${c}`),
     '',
+  );
+
+  if (playbook) {
+    lines.push(
+      '## Anti-Patterns (Never Do This)',
+      ...playbook.antiPatterns.map((a) => `- ❌ ${a}`),
+      '',
+      '## Failure Recovery',
+      playbook.failureRecovery,
+      '',
+    );
+  }
+
+  lines.push(
     '## Example Usage',
-    `- **Input:** ${skill.exampleUsage.inputSummary}`,
-    `- **Expected Output:** ${skill.exampleUsage.expectedOutputSummary}`,
+    `- **EN Input:** ${skill.exampleUsage.inputSummary}`,
+    `- **EN Expected Output:** ${skill.exampleUsage.expectedOutputSummary}`,
+  );
+  if (playbook) {
+    lines.push(`- **BN Worked Example:** ${playbook.workedExampleBn}`);
+  }
+  lines.push(
     '',
     '## Historical & Islamic Integrity Notice',
     '- Never visually depict Prophet Muhammad ﷺ and never invent hadith, quotations, or consensus claims.',
     '- Explicitly separate Verified Fact, Scholarly Interpretation, Disputed Report, and Artistic Reconstruction.',
     '- Pre-production planning specification only; does not render video, audio, or image assets.',
     '',
-  ];
+  );
   return lines.join('\n');
 }

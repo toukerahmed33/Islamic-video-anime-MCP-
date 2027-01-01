@@ -173,7 +173,7 @@ async function startServer(): Promise<void> {
       maxRequestBytes: MAX_MCP_REQUEST_BYTES,
       originProtectionEnabled: true,
       dataBoundary: STORAGE_BOUNDARY_NOTICE,
-      note: 'Integrated Express endpoint serves 12 Phase 8 + 7 workflow + 3 Auto Skill Router + 16 Documentary Engine + 3 legacy compatibility tools (41 total).',
+      note: 'Integrated Express endpoint serves 12 Phase 8 + 7 workflow + 5 Auto Skill Router/Delivery + 16 Documentary Engine + 3 legacy compatibility tools (43 total).',
       tools: COMBINED_MCP_TOOL_CATALOG,
       resources: MCP_RESOURCE_CATALOG,
       prompts: MCP_PROMPT_CATALOG,

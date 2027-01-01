@@ -21,10 +21,9 @@ import {
 import {
   MOVIELOOK_PLAN_AND_PROMPTS_MD,
   MOVIELOOK_SKILLS,
-  findMovielookSkill,
-  renderMovielookSkillMarkdown,
 } from '../utils/movielookSkills';
 import { PACKAGED_SKILLS } from '../utils/packagedSkills';
+import { getUnifiedSkill } from '../utils/skillRegistry';
 
 function jsonResource(uriHref: string, payload: unknown) {
   return {
@@ -176,59 +175,9 @@ export function registerAllHiwsResources(server: McpServer): void {
     },
     async (uri, variables) => {
       const id = String(variables.id ?? '').trim().toLowerCase();
-      const docSkill = findDocumentarySkill(id);
-      if (docSkill) {
-        return mdResource(uri.href, renderDocumentarySkillMarkdown(docSkill));
-      }
-      const movielookSkill = findMovielookSkill(id);
-      if (movielookSkill) {
-        return mdResource(uri.href, renderMovielookSkillMarkdown(movielookSkill));
-      }
-      const coreSkill = PACKAGED_SKILLS.find((s) => s.id.toLowerCase() === id);
-      if (coreSkill) {
-        const coreMd = [
-          '---',
-          `name: ${coreSkill.id}`,
-          `title: "${coreSkill.name}"`,
-          `description: "${coreSkill.description.replace(/"/g, '\\"')}"`,
-          `version: ${coreSkill.version}`,
-          `category: "${coreSkill.categoryId}"`,
-          `status: ${coreSkill.status}`,
-          `tags: [${coreSkill.tags.map((t) => `"${t}"`).join(', ')}]`,
-          `dependencies: [${coreSkill.dependencies.map((d) => `"${d}"`).join(', ')}]`,
-          '---',
-          '',
-          `# ${coreSkill.name}`,
-          '',
-          '## Role & Expertise',
-          coreSkill.sections.roleAndExpertise,
-          '',
-          '## Primary Objective',
-          coreSkill.sections.primaryObjective,
-          '',
-          '## Required Inputs',
-          coreSkill.sections.requiredInputs,
-          '',
-          '## Step-by-Step Workflow',
-          coreSkill.sections.stepByStepWorkflow,
-          '',
-          '## Rules & Constraints',
-          coreSkill.sections.rulesAndConstraints,
-          '',
-          '## Research Requirements',
-          coreSkill.sections.researchRequirements,
-          '',
-          '## Output Format',
-          coreSkill.sections.outputFormat,
-          '',
-          '## Quality Checklist',
-          coreSkill.sections.qualityChecklist,
-          '',
-          '## Failure Handling',
-          coreSkill.sections.failureHandling,
-          '',
-        ].join('\n');
-        return mdResource(uri.href, coreMd);
+      const unified = getUnifiedSkill(id);
+      if (unified) {
+        return mdResource(uri.href, unified.markdown);
       }
       return jsonResource(uri.href, {
         error: `Unknown skill ID "${id}".`,

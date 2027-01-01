@@ -111,7 +111,7 @@ export const PACKAGED_SKILLS: PackagedSkill[] = [
       'Designs respectful ambient soundscapes, foley beds, narration pacing, and restrained acoustic balance for historical productions.',
     version: '1.0.0',
     categoryId: 'audio-production',
-    status: 'disabled',
+    status: 'active',
     tags: ['audio', 'editing', 'soundscape'],
     dependencies: [],
     routingKeywords: ['audio', 'sound', 'foley', 'ambience', 'lufs', 'narration', 'mix', 'অডিও', 'সাউন্ড', 'ভয়েসওভার'],

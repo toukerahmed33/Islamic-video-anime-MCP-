@@ -9,6 +9,10 @@
  *
  * NOTE: Code-based Three.js animation planning only — does NOT render MP4 files directly.
  */
+import {
+  MOVIELOOK_CORE_BLUEPRINT,
+  getMovielookTermRecipe,
+} from './movielookBlueprints';
 
 export interface MovielookTerm {
   number: number;
@@ -579,33 +583,88 @@ export function findMovielookSkill(id: string): MovielookSkillDefinition | undef
   return MOVIELOOK_SKILLS.find((s) => s.id.toLowerCase() === norm);
 }
 
+export function getEnrichedMovielookSkill(skill: MovielookSkillDefinition) {
+  return {
+    ...skill,
+    sharedRules: [...MOVIELOOK_SHARED_RULES],
+    sharedWorkflow: [...MOVIELOOK_SHARED_WORKFLOW],
+    terms: skill.terms.map((t) => {
+      const recipe = getMovielookTermRecipe(skill.id, t.number);
+      return {
+        ...t,
+        threeJsSnippet: recipe?.threeJsSnippet ?? t.buildHint,
+        defaultParams: recipe?.defaultParams ?? {},
+        verificationRule: recipe?.verificationRule ?? t.visibleChange,
+        banglaNarrationLine: recipe?.banglaNarrationLine ?? `${t.term}। দৃশ্যে স্পষ্ট পরিবর্তন আসে।`,
+        avoidList: recipe?.avoidList ?? 'Never write vague words like realistic, beautiful, or 4K.',
+      };
+    }),
+    coreBlueprint: {
+      timelineDefaults: MOVIELOOK_CORE_BLUEPRINT.timelineDefaults,
+      performanceBudget: [...MOVIELOOK_CORE_BLUEPRINT.performanceBudget],
+      historicalIslamicSafeguards: [...MOVIELOOK_CORE_BLUEPRINT.historicalIslamicSafeguards],
+      singleHtmlTemplate: MOVIELOOK_CORE_BLUEPRINT.singleHtmlTemplate,
+    },
+  };
+}
+
 export function renderMovielookSkillMarkdown(skill: MovielookSkillDefinition): string {
+  const enriched = getEnrichedMovielookSkill(skill);
   const lines: string[] = [
     '---',
     `name: ${skill.id}`,
     `description: "${skill.description.replace(/"/g, '\\"')}"`,
     `version: ${skill.version}`,
     `category: "${skill.group}"`,
+    `tags: [${skill.tags.map((t) => `"${t}"`).join(', ')}]`,
+    `dependencies: [${skill.dependencies.map((d) => `"${d}"`).join(', ')}]`,
     '---',
     '',
     `# ${skill.name}`,
     '',
-    '## Rules',
+    '## Core Rules (Hard Constraints)',
     ...MOVIELOOK_SHARED_RULES.map((r) => `- ${r}`),
     '',
-    '## Workflow',
+    '## Execution Workflow',
     ...MOVIELOOK_SHARED_WORKFLOW.map((w, i) => `${i + 1}. ${w}`),
     '',
-    '## Terms',
-    '| # | Term | Visible change | Build hint |',
-    '|---|---|---|---|',
-    ...skill.terms.map((t) => `| ${t.number} | ${t.term} | ${t.visibleChange} | ${t.buildHint} |`),
+    '## 10 Technical Terms — Full Executable Blueprint',
+    '| # | Term | Visible Change | Default Params | Bangla Reel Narration (≤9 words) |',
+    '|---|---|---|---|---|',
+    ...enriched.terms.map(
+      (t) =>
+        `| ${t.number}/10 | **${t.term}** | ${t.visibleChange} | \`${JSON.stringify(t.defaultParams)}\` | ${t.banglaNarrationLine} |`
+    ),
+    '',
+    '## Code Recipes, Toggle Checks & Anti-Patterns',
+    ...enriched.terms.flatMap((t) => [
+      `### ${t.number}/10 — ${t.term}`,
+      `- **Code / Shader Recipe:** \`${t.threeJsSnippet}\``,
+      `- **Toggle Verification:** ${t.verificationRule}`,
+      `- **Avoid:** ${t.avoidList}`,
+      '',
+    ]),
+    '## Shared Timeline & Performance Budget',
+    `- **Total Length:** ${MOVIELOOK_CORE_BLUEPRINT.timelineDefaults.totalDurationSec}s (${MOVIELOOK_CORE_BLUEPRINT.timelineDefaults.hookBlockoutSec} | ${MOVIELOOK_CORE_BLUEPRINT.timelineDefaults.stepIntervalSec} | ${MOVIELOOK_CORE_BLUEPRINT.timelineDefaults.payoffSec})`,
+    `- **Mandatory Time Arc:** ${MOVIELOOK_CORE_BLUEPRINT.timelineDefaults.timeArc}`,
+    ...MOVIELOOK_CORE_BLUEPRINT.performanceBudget.map((p) => `- ${p}`),
+    '',
+    '## Single-HTML Three.js Starter Skeleton (Pinned v0.170.0)',
+    '```html',
+    MOVIELOOK_CORE_BLUEPRINT.singleHtmlTemplate,
+    '```',
   ];
 
   if (skill.hiwsNote) {
     lines.push('', '## HIWS Compatibility & Safeguard Note', `- ${skill.hiwsNote}`);
   }
 
-  lines.push('');
+  lines.push(
+    '',
+    '## Honest Scope & Islamic Safeguards',
+    ...MOVIELOOK_CORE_BLUEPRINT.historicalIslamicSafeguards.map((s) => `- ${s}`),
+    '- Pre-production code-animation instructions only — does NOT render MP4 files directly (screen-record Claude preview for MP4).',
+    ''
+  );
   return lines.join('\n');
 }

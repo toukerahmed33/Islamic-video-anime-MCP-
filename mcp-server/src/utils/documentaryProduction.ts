@@ -6,6 +6,7 @@
  * Explicitly distinguishes 2D/2.5D parallax simulation from true 3D production.
  * Never renders MP4/audio/image files or fabricates completed media assets.
  */
+import { resolveLanguagePolicy, type LanguagePolicyResult } from './languagePolicy';
 import { checkIslamicAndHistoricalSafeguards, sanitizeText } from './safeguards';
 import {
   analyzeDocumentaryScript,
@@ -321,6 +322,7 @@ export function buildAdvancedSceneBreakdown(input: {
   production_mode: ProductionMode;
   production_mode_clarification: string;
   aspect_ratio: AspectRatio;
+  output_language_policy?: LanguagePolicyResult;
   period: string;
   targetDurationSec: number;
   estimatedTotalSec: number;
@@ -528,7 +530,7 @@ export function buildAdvancedSceneBreakdown(input: {
       facial_expressions: [sceneMood, 'Quiet attentive focus'],
       body_language: 'Dignified grounded posture; realistic weight shifts and eye-line continuity.',
       dialogue: hasDialogue ? `Dramatized reconstruction dialogue — confirm non-verbatim lines are clearly labeled.` : 'No spoken character dialogue in this scene.',
-      narration: `Calm documentary voiceover (~${analysis.language === 'bn' ? 115 : 130} WPM) covering ${wc} words (~${sceneDuration}s).`,
+      narration: `Calm documentary voiceover (~${analysis.outputLanguagePolicy.targetWpm} WPM, ${analysis.outputLanguagePolicy.outputLanguageNames.join(' + ')}) covering ${wc} words (~${sceneDuration}s).`,
       sound_effects: ['Cloth rustle / robe movement', 'Footsteps on packed earth or stone', 'Subtle prop contact (parchment/wood/clay)'],
       ambient_audio: `Continuous ${locationId} room/exterior tone matched to ${weatherAtm}; zero modern traffic or electrical hum.`,
       music_cue: `Optional restrained ${sceneMood.toLowerCase()} modal/vocal-only bed ducked -14 dB beneath voice; pause briefly before key line.`,
@@ -555,6 +557,7 @@ export function buildAdvancedSceneBreakdown(input: {
     production_mode: productionMode,
     production_mode_clarification: modeClarification,
     aspect_ratio: aspectRatio,
+    output_language_policy: analysis.outputLanguagePolicy,
     period,
     targetDurationSec,
     estimatedTotalSec: scenes.reduce((acc, s) => acc + s.estimated_duration, 0),
@@ -773,16 +776,17 @@ const BENGALI_PRONUNCIATION_GLOSSARY: Array<{ pattern: RegExp; term: string; spo
 export function buildNarrationAndDialogue(input: {
   script: string;
   languages?: string[];
+  outputLanguage?: string;
   tone?: string;
 }) {
   const clean = sanitizeText(input.script, 25_000);
   const sg = checkIslamicAndHistoricalSafeguards(clean);
-  if (sg.blocked) return { blocked: true, blockReason: sg.blockReason };
+  if (sg.blocked) return { blocked: true as const, blockReason: sg.blockReason };
 
   const analysis = analyzeDocumentaryScript({ script: clean });
-  const languages = input.languages && input.languages.length > 0 ? input.languages : [analysis.language === 'bn' ? 'bn' : 'en', 'en'];
-  const uniqueLangs = Array.from(new Set(languages.map((l) => l.toLowerCase())));
-  const includesBengali = analysis.language === 'bn' || analysis.language === 'mixed' || uniqueLangs.includes('bn');
+  const policy = resolveLanguagePolicy(clean, input.languages, input.outputLanguage);
+  const uniqueLangs = policy.outputLanguages;
+  const includesBengali = uniqueLangs.includes('bn');
 
   const matchedGlossary = includesBengali
     ? BENGALI_PRONUNCIATION_GLOSSARY.filter((entry) => entry.pattern.test(clean)).map(({ term, spokenGuide, note }) => ({
@@ -793,13 +797,16 @@ export function buildNarrationAndDialogue(input: {
     : [];
 
   return {
-    blocked: false,
+    blocked: false as const,
     schema_version: DOCUMENTARY_SCHEMA_VERSION,
     note: 'Voice direction & subtitle plan only — no TTS or voice recording generated.',
-    primary_language: analysis.language,
+    primary_language: policy.scriptLanguageCompat,
+    primary_language_code: policy.primaryLanguage,
+    primary_language_name: policy.primaryLanguageName,
+    output_language_policy: policy,
     narrator_direction: {
       tone: sanitizeText(input.tone ?? 'Calm, authoritative, warm, source-honest documentary voice', 200),
-      target_pace_wpm: analysis.language === 'bn' ? 115 : 130,
+      target_pace_wpm: policy.targetWpm,
       estimated_duration_sec: analysis.estimatedReadingDurationSec,
       pause_guidance: '0.4s after thesis lines, 0.6s before historical reveals, unhurried breath spacing.',
     },
@@ -808,7 +815,7 @@ export function buildNarrationAndDialogue(input: {
       'Mark any dramatized character dialogue explicitly as Artistic Reconstruction.',
       'Never invent quotations attributed to Prophet Muhammad ﷺ or historical scholars.',
     ],
-    pronunciation_note: 'Verify Arabic/Persian/Bengali historical names and honorifics before recording.',
+    pronunciation_note: `Verify historical names and honorifics for ${policy.outputLanguageNames.join(' + ')} before recording.`,
     subtitle_plan: {
       languages: uniqueLangs,
       max_chars_per_line: 42,
@@ -849,6 +856,9 @@ export function buildEditingTimeline(input: {
     transition?: string;
     shot_sequence?: Array<{ shot_id: string; estimated_duration_sec: number; shot_type: string; transition_out?: string }>;
   }>;
+  script?: string;
+  languages?: string[];
+  outputLanguage?: string;
   aspectRatio?: AspectRatio;
   frameRate?: 24 | 25 | 30;
 }) {
@@ -856,6 +866,7 @@ export function buildEditingTimeline(input: {
   const fps = input.frameRate ?? (ratio === '9:16' ? 30 : 24);
   const res =
     ratio === '9:16' ? { width: 1080, height: 1920 } : ratio === '1:1' ? { width: 1080, height: 1080 } : { width: 1920, height: 1080 };
+  const subtitlePolicy = resolveLanguagePolicy(input.script ?? '', input.languages, input.outputLanguage);
 
   const formatTc = (sec: number) => {
     const mins = Math.floor(sec / 60);
@@ -918,7 +929,8 @@ export function buildEditingTimeline(input: {
       { track: 'A3 — Ambience & Foley', priority: 'Ducked (-22 to -28 dB)', bridge: 'J-cut 1.0s into each new location' },
       { track: 'A4 — Music / Drone', priority: 'Subtle bed (-14 dB under voice)', bridge: 'Drop out on solemn passages' },
     ],
-    subtitle_track: { format: 'SRT / VTT', languages: ['en', 'bn'], sync_note: 'Align phrase blocks with narration pauses' },
+    output_language_policy: subtitlePolicy,
+    subtitle_track: { format: 'SRT / VTT', languages: subtitlePolicy.outputLanguages, sync_note: 'Align phrase blocks with narration pauses' },
     color_grade_spec: 'Unified documentary LUT: restrained highlight roll-off, natural sandstone/earth skin tones, subtle warm-vs-cool dusk contrast.',
     export_spec: {
       aspect_ratio: ratio,

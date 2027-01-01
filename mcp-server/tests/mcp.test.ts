@@ -327,7 +327,7 @@ test('Cloudflare Worker entry serves /, /health, /api/mcp/info, CORS preflight, 
   const infoRes = await worker.fetch(new Request('https://hiws-mcp.example.workers.dev/api/mcp/info'), env);
   assert.equal(infoRes.status, 200);
   const infoJson = (await infoRes.json()) as { tools: unknown[]; resources: unknown[]; prompts: unknown[] };
-  assert.equal(infoJson.tools.length, 38);
+  assert.equal(infoJson.tools.length, 40);
   assert.ok(infoJson.resources.length >= 15);
   assert.equal(infoJson.prompts.length, 11);
 
@@ -424,7 +424,7 @@ test('Phase 10 MCP workflow tools expose 7 tools and enforce validation, safegua
   assert.ok(exportRes.text.includes('local-rule-based'));
 });
 
-test('Auto Skill Router tools list 10 skills, route English/Bengali prompts in DAG order, and enforce safeguards', async () => {
+test('Auto Skill Router & Full-Instruction Delivery tools cover all 50 skills, get_skill, build_movielook_pack, and safeguards', async () => {
   const listRes = await rpc('tools/call', { name: 'list_skills', arguments: {} });
   assert.equal(listRes.status, 200);
   assert.ok(listRes.text.includes('vertical-islamic-story-script'));
@@ -435,7 +435,53 @@ test('Auto Skill Router tools list 10 skills, route English/Bengali prompts in D
   assert.ok(listRes.text.includes('movielook-vocabulary'));
   assert.ok(listRes.text.includes('movielook-ocean'));
   assert.ok(listRes.text.includes('movielook-sound'));
+  assert.ok(listRes.text.includes('fetchInstructionsHint'));
   assert.ok(listRes.text.includes('"count": 50') || listRes.text.includes('\\"count\\": 50'));
+
+  // Test get_skill returns FULL markdown instructions & recipes + auto dependency resolution
+  const getMdRes = await rpc('tools/call', {
+    name: 'get_skill',
+    arguments: { skill_ids: ['movielook-ocean'], format: 'markdown', include_dependencies: true },
+  });
+  assert.equal(getMdRes.status, 200);
+  assert.ok(getMdRes.text.includes('movielook-vocabulary'));
+  assert.ok(getMdRes.text.includes('Gerstner waves'));
+  assert.ok(getMdRes.text.includes('Single-HTML Three.js Starter Skeleton'));
+  assert.ok(getMdRes.text.includes('গার্স্টনার ওয়েভ'));
+
+  // Test get_skill JSON format for documentary skill includes playbook
+  const getDocJson = await rpc('tools/call', {
+    name: 'get_skill',
+    arguments: { skill_ids: ['historical-research-verification'], format: 'json', include_dependencies: false },
+  });
+  assert.equal(getDocJson.status, 200);
+  assert.ok(getDocJson.text.includes('executionPromptTemplate'));
+  assert.ok(getDocJson.text.includes('workedExampleBn'));
+
+  // Test get_skill unknown ID returns helpful suggestions
+  const getUnknown = await rpc('tools/call', {
+    name: 'get_skill',
+    arguments: { skill_ids: ['movielook-oceanss'] },
+  });
+  assert.equal(getUnknown.status, 200);
+  assert.ok(getUnknown.text.includes('movielook-ocean'));
+
+  // Test build_movielook_pack returns 10 unified terms, English-only reelScript (no unwanted Bangla), and historical oil-lamp swap
+  const mlPack = await rpc('tools/call', {
+    name: 'build_movielook_pack',
+    arguments: {
+      scene: 'Abbasid Baghdad night street rain courtyard',
+      scene_skill: 'movielook-city-night',
+      cta_keyword: 'BAGHDAD',
+    },
+  });
+  assert.equal(mlPack.status, 200);
+  assert.ok(mlPack.text.includes('10/10'));
+  assert.ok(mlPack.text.includes('oil-lamp swap'));
+  assert.ok(mlPack.text.includes('BAGHDAD'));
+  assert.ok(mlPack.text.includes('reelScript'));
+  assert.ok(!mlPack.text.includes('banglaReelScript'));
+  assert.ok(mlPack.text.includes('STRICT LANGUAGE RULE'));
 
   const routeBn = await rpc('tools/call', {
     name: 'select_skills_for_script',
@@ -449,7 +495,18 @@ test('Auto Skill Router tools list 10 skills, route English/Bengali prompts in D
   assert.ok(routeBn.text.includes('wf-vertical-islamic-story'));
   assert.ok(routeBn.text.includes('islamic-story-verification-gate'));
   assert.ok(routeBn.text.includes('storyboard-to-production-prompts'));
-  assert.ok(routeBn.text.includes('documentary-audio-layering'));
+  assert.ok(routeBn.text.includes('fetchFullInstructionsHint'));
+
+  // Cross-scope MovieLook routing
+  const routeMl = await rpc('tools/call', {
+    name: 'select_skills_for_script',
+    arguments: {
+      script_or_prompt: 'Build a MovieLook Three.js ocean boat reel script with Gerstner waves and bloom.',
+    },
+  });
+  assert.equal(routeMl.status, 200);
+  assert.ok(routeMl.text.includes('movielook-reel'));
+  assert.ok(routeMl.text.includes('build_movielook_pack'));
 
   const packRes = await rpc('tools/call', {
     name: 'build_video_production_pack',
@@ -460,12 +517,15 @@ test('Auto Skill Router tools list 10 skills, route English/Bengali prompts in D
       period: 'Umayyad Basra (early 8th c. CE)',
       style_mode: 'Stylized Folklore',
       target_duration_sec: 120,
+      skill_ids: ['storyboard-to-production-prompts', 'bengali-voice-and-pronunciation-direction'],
     },
   });
   assert.equal(packRes.status, 200);
   assert.ok(packRes.text.includes('orderedSkillPack'));
+  assert.ok(packRes.text.includes('fullInstructionsMarkdown'));
   assert.ok(packRes.text.includes('Wardrobe Rule'));
   assert.ok(packRes.text.includes('do NOT render MP4'));
+  assert.ok(packRes.text.includes('bengali-voice-and-pronunciation-direction'));
   assert.ok(
     packRes.text.indexOf('islamic-story-verification-gate') <
       packRes.text.indexOf('storyboard-to-production-prompts')
